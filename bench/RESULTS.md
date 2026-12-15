@@ -206,3 +206,15 @@ dense          20/36         27/36                  2925                4313   2
 - Verify also flagged the two-digit question labels in the answer files, an artefact of the quiz format that readers ignored.
 
 Conclusion: verify is a cheap safety net that helps most where misreads are few and isolated. It does not make very small text usable, and it cannot catch a correct number read from the wrong place.
+
+### Surprise from a small language model as the sizing signal
+
+`bench/surprisal.py` trains the numpy transformer in `demo/tiny_transformer.py` (about 110,000 weights at this size, 2,500 steps, about four minutes on a CPU) on the pstack markdown, then asks how well each word's surprise predicts whether the vision model misread it. AUC is the chance that a misread word scores higher than a correctly read one. 0.5 is useless, 1.0 is perfect.
+
+| pages | words | misread | surprise from the small model | the current regex |
+|---|---|---|---|---|
+| largest model, dense | 4,683 | 144 | 0.929 | 0.908 |
+| largest model, adaptive | 6,499 | 42 | 0.933 | 0.824 |
+| second model, adaptive | 2,595 | 33 | 0.882 | 0.774 |
+
+The small model beats the regex in all three. The dense row is the fair comparison, because on adaptive pages the regex's own picks were already drawn larger. The gain there is small. What the model adds is words the regex cannot see: the misread ordinary words on dense pages were mostly invented names (Mavrel, Ilyane, Yarrow), and those sit at the 85th percentile of surprise among non-flagged words. The score is summed over a word's characters, so part of it is word length. This is one training run on synthetic test pages, and sizing by surprise has not been rendered or read back.
