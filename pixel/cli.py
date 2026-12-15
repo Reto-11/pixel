@@ -44,6 +44,9 @@ def cmd_read(args):
         hits = [i for i in keep if pat.search(lines[i])]
         keep = sorted({j for i in hits for j in range(max(0, i - args.context), min(len(lines), i + args.context + 1))})
     numbered = args.grep or args.lines
+    if not numbered:
+        sys.stdout.write(text)
+        return
     for i in keep:
         print(f"{i + 1}:{lines[i]}" if numbered else lines[i])
 
