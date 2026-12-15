@@ -110,7 +110,8 @@ def test_skip_code_restores_exactly_with_any_model():
     lm = TinyLM(16, 2, 1, 16)
     text = "the cat sat on the mat. the cat sat on the mat. 1,451 cats sat on 3 mats and mask 0x4DA6.\n" * 2
     from pixel.tinylm import ids_of
-    lm.train(ids_of(text * 20), steps=400, batch=16, log=lambda s: None)  # half-trained: right and wrong guesses both occur
+    lm.train(ids_of(text * 20), steps=400, batch=16, log=lambda s: None)
+    text = "the cow sat on the moon. the cap set on a mast. then 1,451 cats ate 3 maps and retry_cat_ms was 0x4DA6.\n"  # unseen: guesses go wrong too
     seen = set()
     for tau, lead in ((0.1, 0), (0.3, 0), (0.5, 1), (0.9, 2)):
         c = skip.encode(text, lm, tau, lead)

@@ -14,6 +14,6 @@ bench/runs/*-fresh/dense/
 bench/runs/*-fresh/pack/
 bench/runs/*-fresh/prompts/
 bench/runs/surprisal-weights.npz
-bench/runs/*-skip/text/
-bench/runs/*-skip/page/
-bench/runs/*-skip/prompts/
+bench/runs/*-skip*/text/
+bench/runs/*-skip*/page/
+bench/runs/*-skip*/prompts/

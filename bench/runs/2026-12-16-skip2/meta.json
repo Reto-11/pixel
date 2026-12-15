@@ -1,0 +1,50 @@
+{
+ "focusvtc-t5": {
+  "chars": 21971,
+  "shown": 16201,
+  "coded": 18776,
+  "page_tokens": 1404,
+  "pages": 1,
+  "text_tokens_original": 6658
+ },
+ "focusvtc-t8": {
+  "chars": 21971,
+  "shown": 18298,
+  "coded": 18781,
+  "page_tokens": 1599,
+  "pages": 2,
+  "text_tokens_original": 6658
+ },
+ "cost-t5": {
+  "chars": 21573,
+  "shown": 16576,
+  "coded": 19217,
+  "page_tokens": 1443,
+  "pages": 1,
+  "text_tokens_original": 6538
+ },
+ "cost-t8": {
+  "chars": 21573,
+  "shown": 18377,
+  "coded": 18938,
+  "page_tokens": 1599,
+  "pages": 2,
+  "text_tokens_original": 6538
+ },
+ "lensvlm-t5": {
+  "chars": 21513,
+  "shown": 15178,
+  "coded": 17830,
+  "page_tokens": 1326,
+  "pages": 1,
+  "text_tokens_original": 6520
+ },
+ "lensvlm-t8": {
+  "chars": 21513,
+  "shown": 17605,
+  "coded": 17995,
+  "page_tokens": 1521,
+  "pages": 1,
+  "text_tokens_original": 6520
+ }
+}
