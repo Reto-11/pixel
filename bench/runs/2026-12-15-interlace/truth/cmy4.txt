@@ -1,0 +1,137 @@
+  retry_valves_ms = 36708  # owner: zane@dy-8285.example
+  retry_ledgers_ms = 44582  # owner: brakk@ke-9781.example
+Wren rejected 7943 coils at vault XC-8668 after 39 minutes, citing ticket #38595.
+Mavrel inspected 1583 valves at silo QH-609 after 17 minutes, citing ticket #10855.
+Odessa logged 5137 spindles at depot MC-1894 after 27 minutes, citing ticket #24331.
+if (queue[12].state == 0x01AB) { flush(gaskets, 18); }
+Farrow inspected 1817 sensors at quay RY-8816 after 42 minutes, citing ticket #80377.
+Vexley shipped 9173 coils at hangar MH-3076 after 9 minutes, citing ticket #66698.
+if (queue[57].state == 0xB8C5) { flush(relays, 226); }
+Yarrow recalibrated 8364 gaskets at hangar BD-6496 after 2 minutes, citing ticket #30010.
+Ilyane logged 8765 ledgers at annex XD-3186 after 59 minutes, citing ticket #51425.
+if (queue[24].state == 0x3089) { flush(sensors, 54); }
+Quill sealed 6005 ledgers at silo YD-7207 after 52 minutes, citing ticket #79775.
+if (queue[28].state == 0x2443) { flush(ledgers, 391); }
+  retry_relays_ms = 56929  # owner: umber@jz-3076.example
+Yarrow shipped 2883 crates at hangar EN-2494 after 5 minutes, citing ticket #15709.
+Sato shipped 8026 sensors at hangar HF-132 after 44 minutes, citing ticket #48146.
+Vexley sealed 2044 ledgers at quay XA-8966 after 44 minutes, citing ticket #83177.
+if (queue[48].state == 0x3044) { flush(relays, 239); }
+Umber inspected 7135 valves at quay PJ-7685 after 25 minutes, citing ticket #99743.
+  retry_filters_ms = 89816  # owner: vexley@az-5098.example
+Vexley replaced 2951 ledgers at depot TB-6287 after 59 minutes, citing ticket #91012.
+Calder audited 9165 spindles at hangar YJ-9600 after 27 minutes, citing ticket #66928.
+  retry_filters_ms = 5512  # owner: dunmore@zr-9844.example
+if (queue[61].state == 0xCD27) { flush(spindles, 233); }
+if (queue[46].state == 0x5D16) { flush(sensors, 398); }
+if (queue[1].state == 0x2325) { flush(ledgers, 324); }
+  retry_coils_ms = 43316  # owner: quill@jw-4724.example
+  retry_drums_ms = 50120  # owner: farrow@jh-5585.example
+Quill misplaced 8363 valves at kiln JC-2237 after 45 minutes, citing ticket #19653.
+Ilyane misplaced 1709 filters at depot SN-2789 after 57 minutes, citing ticket #82151.
+Zane audited 7585 filters at annex FC-1358 after 56 minutes, citing ticket #83892.
+Sato misplaced 7371 crates at silo CP-9116 after 22 minutes, citing ticket #17891.
+if (queue[3].state == 0x0F00) { flush(drums, 101); }
+  retry_gaskets_ms = 89211  # owner: umber@sj-8176.example
+Sato recalibrated 366 drums at hangar LA-2090 after 29 minutes, citing ticket #92508.
+Sato rejected 4497 sensors at hangar RH-5111 after 32 minutes, citing ticket #13024.
+Ilyane replaced 4304 gaskets at silo FT-1938 after 36 minutes, citing ticket #35382.
+Wren shipped 7059 ledgers at hangar XG-5936 after 46 minutes, citing ticket #15270.
+Esker delivered 8164 drums at annex JP-5544 after 33 minutes, citing ticket #53648.
+Esker shipped 6373 relays at depot NG-1190 after 49 minutes, citing ticket #46484.
+if (queue[58].state == 0xB8DF) { flush(beacons, 155); }
+Calder inspected 8467 valves at quay BT-5969 after 49 minutes, citing ticket #23585.
+Calder inspected 4983 sensors at foundry FF-9327 after 29 minutes, citing ticket #77636.
+  retry_pallets_ms = 48364  # owner: vexley@yg-9107.example
+Zane rejected 3614 coils at vault PW-3235 after 12 minutes, citing ticket #51268.
+Zane inspected 2371 filters at hangar RX-9126 after 25 minutes, citing ticket #34308.
+Tosk inspected 3430 ledgers at quay KD-8245 after 47 minutes, citing ticket #70872.
+Ilyane recalibrated 4554 ledgers at kiln LW-4769 after 25 minutes, citing ticket #62890.
+Hobb misplaced 2310 valves at kiln VZ-654 after 54 minutes, citing ticket #97973.
+if (queue[32].state == 0xE1C9) { flush(relays, 433); }
+if (queue[31].state == 0x9CDF) { flush(filters, 40); }
+  retry_beacons_ms = 78295  # owner: wren@ek-2641.example
+if (queue[48].state == 0x329A) { flush(sensors, 114); }
+  retry_pallets_ms = 5002  # owner: tosk@dq-5947.example
+  retry_ledgers_ms = 83685  # owner: farrow@jc-4497.example
+Farrow misplaced 62 filters at hangar KJ-7549 after 41 minutes, citing ticket #30498.
+Quill replaced 9294 filters at kiln GN-4857 after 17 minutes, citing ticket #60802.
+  retry_relays_ms = 45230  # owner: esker@js-1541.example
+  retry_relays_ms = 89319  # owner: tosk@ea-7063.example
+Dunmore rejected 7696 relays at hangar GK-1452 after 23 minutes, citing ticket #46176.
+Quill sealed 5205 valves at vault KB-9627 after 35 minutes, citing ticket #12825.
+Vexley shipped 905 crates at depot LC-5890 after 40 minutes, citing ticket #39375.
+if (queue[45].state == 0xF887) { flush(pallets, 332); }
+Umber sealed 7885 pallets at foundry WB-2703 after 54 minutes, citing ticket #84618.
+  retry_ledgers_ms = 24867  # owner: ilyane@kw-9041.example
+  retry_ledgers_ms = 55425  # owner: tosk@qr-8714.example
+Vexley sealed 5995 pallets at silo YV-9683 after 8 minutes, citing ticket #78821.
+Vexley shipped 3361 beacons at depot PT-7611 after 50 minutes, citing ticket #48749.
+Ilyane logged 9447 crates at silo DN-9827 after 29 minutes, citing ticket #68775.
+  retry_sensors_ms = 28404  # owner: galt@qh-6603.example
+Wren delivered 5445 coils at depot XU-3833 after 30 minutes, citing ticket #50573.
+if (queue[45].state == 0x74A8) { flush(pallets, 96); }
+if (queue[50].state == 0xE2E1) { flush(beacons, 211); }
+Ilyane shipped 6626 valves at foundry AA-5286 after 37 minutes, citing ticket #80130.
+Vexley audited 7817 spindles at kiln NM-4067 after 26 minutes, citing ticket #11035.
+  retry_crates_ms = 54900  # owner: ilyane@vx-5296.example
+Quill delivered 6908 drums at depot LA-9572 after 37 minutes, citing ticket #45562.
+Odessa delivered 6548 beacons at kiln FU-3766 after 26 minutes, citing ticket #20026.
+Ilyane sealed 2734 ledgers at vault FP-8256 after 31 minutes, citing ticket #49260.
+Tosk rejected 1276 coils at vault LP-5178 after 23 minutes, citing ticket #93205.
+Yarrow delivered 1263 pallets at kiln QL-8506 after 35 minutes, citing ticket #14060.
+  retry_gaskets_ms = 39440  # owner: yarrow@ng-5754.example
+if (queue[29].state == 0xB876) { flush(pallets, 285); }
+  retry_crates_ms = 3649  # owner: umber@gb-5528.example
+if (queue[4].state == 0x8E65) { flush(drums, 144); }
+Umber replaced 5876 coils at hangar ZA-3546 after 45 minutes, citing ticket #12411.
+Wren audited 3719 pallets at depot YX-2516 after 57 minutes, citing ticket #16386.
+Zane delivered 8706 spindles at quay LF-4077 after 18 minutes, citing ticket #59808.
+if (queue[37].state == 0xF396) { flush(relays, 394); }
+if (queue[14].state == 0x75A0) { flush(crates, 351); }
+Calder audited 9763 crates at silo MB-6191 after 32 minutes, citing ticket #57607.
+Vexley inspected 5456 crates at quay CB-3877 after 19 minutes, citing ticket #90585.
+Ilyane rejected 6479 filters at hangar FL-8833 after 23 minutes, citing ticket #19520.
+Umber replaced 1565 drums at vault TJ-1957 after 12 minutes, citing ticket #30570.
+if (queue[2].state == 0x2D43) { flush(gaskets, 206); }
+if (queue[21].state == 0x4AE6) { flush(gaskets, 78); }
+if (queue[21].state == 0xD689) { flush(valves, 448); }
+if (queue[38].state == 0x5E59) { flush(gaskets, 439); }
+Wren replaced 8052 sensors at foundry BF-5052 after 36 minutes, citing ticket #22167.
+Vexley replaced 5053 relays at annex LL-9005 after 20 minutes, citing ticket #65861.
+  retry_spindles_ms = 67113  # owner: sato@mw-2930.example
+Ilyane misplaced 5345 beacons at foundry YV-6771 after 11 minutes, citing ticket #39228.
+Umber logged 7807 beacons at silo MN-9936 after 31 minutes, citing ticket #37769.
+  retry_pallets_ms = 60591  # owner: sato@qy-2764.example
+  retry_coils_ms = 30756  # owner: tosk@kk-2900.example
+Quill replaced 3531 spindles at quay PV-7716 after 14 minutes, citing ticket #45667.
+if (queue[54].state == 0x5439) { flush(coils, 456); }
+Esker recalibrated 4493 spindles at vault EP-3652 after 16 minutes, citing ticket #77525.
+Ilyane delivered 7714 filters at foundry TE-9992 after 20 minutes, citing ticket #92227.
+  retry_coils_ms = 53044  # owner: galt@zg-4593.example
+Farrow audited 7974 drums at hangar RQ-9611 after 14 minutes, citing ticket #27461.
+Dunmore replaced 6645 crates at annex DT-1867 after 18 minutes, citing ticket #16063.
+Brakk shipped 1561 relays at depot YB-5376 after 46 minutes, citing ticket #73609.
+Mavrel audited 5007 gaskets at vault MC-7696 after 7 minutes, citing ticket #89519.
+Dunmore replaced 1386 filters at quay PV-3199 after 35 minutes, citing ticket #67839.
+if (queue[28].state == 0x726D) { flush(ledgers, 120); }
+  retry_crates_ms = 34189  # owner: dunmore@de-4581.example
+  retry_filters_ms = 62243  # owner: hobb@rk-8497.example
+if (queue[22].state == 0xFF7A) { flush(coils, 344); }
+Umber shipped 3650 crates at depot SQ-3640 after 10 minutes, citing ticket #15087.
+Dunmore audited 4295 sensors at kiln JU-7976 after 20 minutes, citing ticket #45973.
+Mavrel rejected 1695 beacons at kiln CD-8337 after 37 minutes, citing ticket #77234.
+Galt rejected 2426 spindles at kiln TP-5617 after 46 minutes, citing ticket #64176.
+if (queue[53].state == 0xA00C) { flush(sensors, 160); }
+Farrow inspected 1962 spindles at silo MR-5465 after 12 minutes, citing ticket #17326.
+  retry_valves_ms = 38581  # owner: galt@ke-2108.example
+  retry_beacons_ms = 18127  # owner: ilyane@zj-8175.example
+  retry_ledgers_ms = 44902  # owner: wren@cr-3080.example
+Wren rejected 8505 valves at annex JK-5496 after 36 minutes, citing ticket #10163.
+Umber delivered 1615 relays at depot ZL-7562 after 7 minutes, citing ticket #10738.
+Tosk rejected 9690 coils at hangar ZG-5084 after 41 minutes, citing ticket #11041.
+  retry_ledgers_ms = 84448  # owner: esker@uz-9748.example
+Hobb recalibrated 2874 valves at quay LJ-7735 after 59 minutes, citing ticket #12855.
+if (queue[25].state == 0x3752) { flush(pallets, 433); }
+  retry_valves_ms = 38452  # owner: tosk@el-3300.example
+if (queue[61].state == 0x8BD7) { flush(filters, 294); }

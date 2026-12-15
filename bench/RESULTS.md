@@ -59,3 +59,18 @@ The pstack README rendered with `--preset balanced --flow` is 2 pages and 2,379 
 - **Why not 50x?** 50x by sight needs about 165 characters in each 28x28 patch, which is under 5 square pixels per character. The smallest cell that read back exactly is 66 square pixels. Reading text off a page tops out near 3.5x exact and 7x for gist on this model.
 - **What the estimate hides.** No API credentials were available, so text tokens are `chars / 3.3`. If real text runs 3.0 chars per token the reductions are 10% higher, at 3.6 they are 8% lower. Pass `--model` to count exactly.
 - **What was not measured.** One run per size, one model, one harness. The `hires` page (1932x1932) was not read by a model. Thinking and output tokens are unchanged by any of this.
+
+## Negative result: colour-interlaced lines
+
+Idea: pack lines closer than the font is tall and give neighbouring lines different ink colours, so the overlap can be separated by colour. If it worked, a 10 px font at a 6 px line pitch would nearly double the exact-reading density.
+
+It does not work. Pages are in `bench/runs/2026-12-15-interlace/`, made by `bench/interlace.py`, one blind run each.
+
+| Encoding | Chars per image token | Chars correct | Numbers and codes correct |
+|---|---|---|---|
+| 10 px, normal 11 px pitch (reference) | 8.9 | 100% | 166/166 |
+| 10 px, 6 px pitch, all black (control) | 16.6 | 83.6% | 80/309 (25.9%) |
+| 10 px, 6 px pitch, red and blue alternating | 16.6 | 80.6% | 96/310 (31.0%) |
+| 10 px, 4 px pitch, cyan, magenta, yellow | 24.4 | 34.0% | 128/456 (28.1%) |
+
+Colour made no measurable difference against the black control. In the three-colour page the reader could only see the magenta lines. The model does not separate overlapping text by ink colour, so colour channels are not extra reading capacity on this model.
