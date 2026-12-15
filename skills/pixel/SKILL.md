@@ -34,3 +34,7 @@ A page image costs `ceil(w/28) * ceil(h/28)` tokens whatever is drawn on it. Sma
 - In `--flow` pages a pilcrow marks a line break, and neighbouring table rows can blur together. Use column mode when row identity matters.
 - Do not attach a `.px.png` for a model to look at. It is storage that only `pixel read` can decode.
 - Do not resize, crop or re-encode a page before reading it. The font sizes are the smallest that work.
+
+## Skip coding
+
+`pixel render FILE --skip` first leaves out letters that a small built-in language model can restore, then renders the shorter text. Numbers and codes are always written in full. On three unseen papers this took exact pages from 3.5x to 4.7x fewer tokens than plain text with 36 of 36 figure lookups still correct. Tell the reader that words are abbreviated. Comprehension of abbreviated prose has not been tested, so do not use it where the argument matters more than the figures. `pixel skip FILE --coded` and `pixel unskip` give an exact round trip.
