@@ -108,13 +108,16 @@ def test_skip_code_restores_exactly_with_any_model():
     from pixel import skip
     from pixel.tinylm import TinyLM
     lm = TinyLM(16, 2, 1, 16)
-    lm.p["out"] *= 40  # make an untrained model confident, so every branch of the coder runs
-    text = "The quick brown fox costs 1,451 dollars.\nIt jumped over 3 lazy dogs and mask 0x4DA6.\n"
-    for tau, lead in ((0.3, 0), (0.5, 1), (0.9, 2)):
+    text = "the cat sat on the mat. the cat sat on the mat. 1,451 cats sat on 3 mats and mask 0x4DA6.\n" * 2
+    from pixel.tinylm import ids_of
+    lm.train(ids_of(text * 20), steps=400, batch=16, log=lambda s: None)  # half-trained: right and wrong guesses both occur
+    seen = set()
+    for tau, lead in ((0.1, 0), (0.3, 0), (0.5, 1), (0.9, 2)):
         c = skip.encode(text, lm, tau, lead)
         assert skip.decode(c.coded, lm, tau, lead) == text
-        assert c.display == c.coded.replace(skip.ESC, "")
+        seen.add((c.skipped > 0, c.escapes > 0))
         assert [ch for ch in c.display if ch.isdigit()] == [ch for ch in text if ch.isdigit()]
+    assert (True, True) in seen  # the test really exercised skipped characters and marked wrong guesses
 
 
 def test_tinylm_gradients_match_numeric():

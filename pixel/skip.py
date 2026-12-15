@@ -9,9 +9,11 @@ guess, given only what came before. If the model is confident (probability at le
 If the model is not confident, the character is written as it is. The decoder repeats the same
 walk with the same model, so the original comes back exactly.
 
-Why tau = 1/2 is the shortest lossless code: a confident position costs 0 characters when the
-guess is right and 2 when it is wrong, so its expected cost is 2 * (1 - p), against 1 for writing
-the character plainly. Skipping wins exactly when 2 * (1 - p) < 1, that is p > 1/2.
+Where to set tau: a confident position costs 0 characters when the guess is right and 2 when it
+is wrong, so its expected cost is 2 * (1 - p), against 1 for writing the character plainly. On
+that count skipping wins when p > 1/2. One more cost pushes the best tau higher: a right guess
+that is directly followed by a wrong one has to be written out with a mark as well, or the
+decoder could not tell whose mark it is.
 
 Two outputs:
   coded    with escape marks; `decode` restores the original exactly
@@ -51,18 +53,20 @@ def _open(lm: TinyLM, before: str, tau: float, lead: int) -> str | None:
 def encode(text: str, lm: TinyLM, tau: float = 0.5, lead: int = 1) -> Coded:
     if ESC in text:
         raise ValueError("the text already contains the escape mark")
-    coded, display, kept, skipped, escapes = [], [], 0, 0, 0
-    for i, ch in enumerate(text):
-        guess = _open(lm, text[:i], tau, lead)
+    guesses = [_open(lm, text[:i], tau, lead) for i in range(len(text))]
+    end_mark = _open(lm, text, tau, lead) is not None  # stops the decoder guessing past the end
+    # Walk backwards. A right guess may only be left out if the next thing written is not an escape
+    # mark: otherwise the decoder, standing at this position, would take that mark as its own.
+    coded, mark_follows = [ESC] if end_mark else [], end_mark
+    for ch, guess in zip(reversed(text), reversed(guesses)):
         if guess is None:
-            coded.append(ch); display.append(ch); kept += 1
-        elif guess == ch:
-            skipped += 1
-        else:
-            coded.append(ESC + ch); display.append(ch); escapes += 1
-    if _open(lm, text, tau, lead) is not None:
-        coded.append(ESC)  # end mark, so the decoder does not keep guessing past the end
-    return Coded("".join(coded), "".join(display), kept, skipped, escapes)
+            coded.append(ch); mark_follows = False
+        elif guess != ch or mark_follows:
+            coded.append(ESC + ch); mark_follows = True
+    display = [ch for ch, guess in zip(text, guesses) if guess != ch]
+    kept = sum(g is None for g in guesses)
+    wrong = sum(g is not None and g != ch for ch, g in zip(text, guesses))
+    return Coded("".join(reversed(coded)), "".join(display), kept, len(text) - len(display), wrong)
 
 
 def decode(coded: str, lm: TinyLM, tau: float = 0.5, lead: int = 1) -> str:

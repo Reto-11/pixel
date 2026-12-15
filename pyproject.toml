@@ -15,7 +15,7 @@ pixel = "pixel.cli:main"
 packages = ["pixel"]
 
 [tool.setuptools.package-data]
-pixel = ["fonts/*"]
+pixel = ["fonts/*", "weights/*"]
 
 [build-system]
 requires = ["setuptools>=68"]
