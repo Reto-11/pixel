@@ -1,4 +1,7 @@
 import argparse
+import contextlib
+import io
+import os
 import re
 import sys
 from pathlib import Path
@@ -29,8 +32,52 @@ def cmd_pack(args):
               f"{out.stat().st_size} bytes (source {len(text.encode())} bytes), round trip verified")
 
 
+def _load(path: str) -> str:
+    """Text of a packed image, or of a plain text file."""
+    with open(path, "rb") as f:
+        packed = f.read(8) == b"\x89PNG\r\n\x1a\n"
+    return wordpx.decode(Image.open(path)) if packed else Path(path).read_text()
+
+
+def _describe(text: str, width: int) -> str:
+    """One line saying what a file is: its frontmatter description, else its first heading or line."""
+    m = re.search(r"^description:\s*[\"']?(.+?)[\"']?\s*$", text[:4000], re.M)
+    line = m.group(1) if m else next((l.lstrip("# ").strip() for l in text.split("\n") if l.strip(" -#")), "")
+    return line if len(line) <= width else line[: width - 1].rsplit(" ", 1)[0] + "\u2026"
+
+
+def cmd_index(args):
+    """A pointer per file: path, size, and one line on what it holds."""
+    root = Path(args.dir)
+    files = sorted(p for g in args.glob for p in root.glob(g) if p.is_file())
+    total = 0
+    rows = []
+    for p in files:
+        text = p.read_text(errors="replace")
+        t = estimate_text_tokens(text, args.chars_per_token)
+        total += t
+        rows.append(f"{p.relative_to(root)}  ~{t}t  {_describe(text, args.width)}")
+    body = "\n".join(rows)
+    print(f"# {len(files)} files under {root}, ~{total} tokens if all were loaded. "
+          f"Fetch with: pixel outline PATH, pixel read PATH --lines A:B, pixel read PATH --grep RE")
+    print(body)
+    idx = estimate_text_tokens(body, args.chars_per_token)
+    print(f"index ~{idx} tokens vs ~{total} for everything: {total / max(idx, 1):.1f}x smaller", file=sys.stderr)
+
+
+def cmd_outline(args):
+    """Headings and definitions with line numbers, so a reader can fetch one section."""
+    lines = _load(args.file).split("\n")
+    marks = [i for i, l in enumerate(lines) if re.match(r"#{1,6} |(async )?def |class |function |export ", l)]
+    for n, i in enumerate(marks):
+        end = marks[n + 1] if n + 1 < len(marks) else len(lines)
+        print(f"{i + 1}:{end}  {lines[i][:90]}")
+    if not marks:
+        print(f"1:{len(lines)}  (no headings)")
+
+
 def cmd_read(args):
-    text = wordpx.decode(Image.open(args.image))
+    text = _load(args.image)
     lines = text.split("\n")
     if args.stat:
         print(f"{len(lines)} lines, {len(wordpx.split(text))} words, {len(text)} chars")
@@ -98,8 +145,13 @@ def main(argv=None):
     p = sub.add_parser("pack", help="lossless: one pixel per word")
     p.add_argument("files", nargs="+"); p.add_argument("-o", "--out"); p.set_defaults(fn=cmd_pack)
     p = sub.add_parser("read", help="decode a packed image, whole or in slices")
-    p.add_argument("image"); p.add_argument("--lines", help="A:B, 1-based inclusive"); p.add_argument("--grep")
+    p.add_argument("image", help="packed image or plain text file"); p.add_argument("--lines", help="A:B, 1-based inclusive"); p.add_argument("--grep")
     p.add_argument("-C", "--context", type=int, default=0); p.add_argument("--stat", action="store_true"); p.set_defaults(fn=cmd_read)
+    p = sub.add_parser("index", parents=[tok], help="one pointer line per file, to load instead of the files")
+    p.add_argument("dir"); p.add_argument("--glob", action="append", default=None); p.add_argument("--width", type=int, default=90)
+    p.set_defaults(fn=cmd_index)
+    p = sub.add_parser("outline", help="section headings with line ranges")
+    p.add_argument("file"); p.set_defaults(fn=cmd_outline)
     p = sub.add_parser("render", parents=[tok], help="pages a vision model reads directly")
     p.add_argument("file"); p.add_argument("-o", "--out"); p.add_argument("--preset", choices=optical.PRESETS, default="exact")
     p.add_argument("--flow", action="store_true", help="fill every row; newlines become pilcrows, no line numbers")
@@ -107,7 +159,17 @@ def main(argv=None):
     p = sub.add_parser("bench", parents=[tok], help="token table for files")
     p.add_argument("files", nargs="+"); p.set_defaults(fn=cmd_bench)
     args = ap.parse_args(argv)
-    args.fn(args)
+    if getattr(args, "glob", 1) is None:
+        args.glob = ["**/*.md"]
+    ledger = os.environ.get("PIXEL_LEDGER")  # when set, log how many characters each command printed
+    if not ledger:
+        return args.fn(args)
+    buf = io.StringIO()
+    with contextlib.redirect_stdout(buf):
+        args.fn(args)
+    sys.stdout.write(buf.getvalue())
+    with open(ledger, "a") as f:
+        f.write(f"{len(buf.getvalue())}\t{' '.join(sys.argv[1:] if argv is None else argv)}\n")
 
 
 if __name__ == "__main__":

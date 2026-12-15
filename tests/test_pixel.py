@@ -56,3 +56,15 @@ def test_flow_is_denser_than_columns():
     text = "\n".join("short line %d" % i for i in range(400))
     cost = lambda flow: sum(p.tokens for p in optical.render(text, "exact", flow=flow))
     assert cost(True) < cost(False)
+
+
+def test_index_outline_and_read_on_plain_text(tmp_path, capsys):
+    from pixel.cli import main
+
+    (tmp_path / "a.md").write_text("---\ndescription: \"Alpha notes\"\n---\n# One\nx\n## Two\ny 42\n")
+    main(["index", str(tmp_path)])
+    assert "a.md" in capsys.readouterr().out
+    main(["outline", str(tmp_path / "a.md")])
+    assert capsys.readouterr().out.splitlines() == ["4:5  # One", "6:8  ## Two"]
+    main(["read", str(tmp_path / "a.md"), "--grep", "42"])
+    assert capsys.readouterr().out == "7:y 42\n"
