@@ -1,0 +1,4 @@
+149	verify /home/user/pixel/bench/runs/2026-12-16-fresh/out/adaptive-cost.final.txt /home/user/pixel/bench/runs/2026-12-16-fresh/pack/cost.px.png
+28	read /home/user/pixel/bench/runs/2026-12-16-fresh/pack/cost.px.png --grep Qwen 14px
+64	read /home/user/pixel/bench/runs/2026-12-16-fresh/pack/cost.px.png --grep ^\+[0-9,]+$
+70	verify /home/user/pixel/bench/runs/2026-12-16-fresh/out/adaptive-cost.final.txt /home/user/pixel/bench/runs/2026-12-16-fresh/pack/cost.px.png

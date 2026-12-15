@@ -172,3 +172,37 @@ Ten papers were read in full or in the relevant parts (Glyph, DeepSeek-OCR criti
 - Skim a page, then fetch exact text: already done at page level by LensVLM, including a prompt-only version on a frozen commercial model.
 - The saving itself is disputed. The decode-aware cost paper finds only 1.1x to 2x input saving on general models once accuracy is protected, and finds that reasoning models think 1.5x to 3.5x longer when reading images, which can cancel the saving. This project has measured input tokens only. Output and thinking tokens were never measured, and they cost five times as much per token.
 - Colour interlacing and Chinese characters as a dense alphabet: no paper tests either. They remain small negative results.
+
+
+## Fixes tried (2026-12-16)
+
+Three fixes for the problems above: `pixel verify`, `pixel calibrate`, and a quiz on documents the model has not seen.
+
+### pixel verify
+
+`pixel verify ANSWER SOURCE` lists every number, code and identifier in what the model wrote that occurs nowhere in the source text. It costs no input tokens. On the random-page transcriptions above it would catch 27 of 31 misreads on adaptive pages, 5 of 6 on exact pages and 122 of 127 on dense pages for the largest model. The few it misses are misreads that happen to match another token on the page.
+
+### pixel calibrate
+
+`pixel calibrate make DIR` writes one known random page per preset. A fresh session of the model under test transcribes each. `pixel calibrate score DIR` reports accuracy and recommends the densest preset that reads at least 90% of numbers and codes and 98% of words, or plain text. Run on the existing transcriptions it recommends adaptive for the two largest tiers, exact for the mid tier and text for the small tier. The thresholds are a judgement, not a measurement.
+
+### Quiz on unseen documents
+
+Three 22,000-character excerpts of papers published after the model's training cutoff (two) or just before it (one), 12 questions each, written by a separate session, each answered by one exact figure that appears verbatim in the excerpt. Readers of pages answered by eye first, then ran `pixel verify` and could search the source for flagged answers only. The verify step tokens are the characters those commands printed, at 3.3 per token. One run per cell. Script: `bench/fresh.py`. The excerpts and pages are not committed.
+
+```
+condition   read only  after verify  page or text tokens  verify step tokens  saving
+none            2/36          2/36                     0                   0        
+text           36/36         36/36                 19716                   0   1.00x
+exact          36/36         36/36                  5655                 175   3.38x
+adaptive       32/36         34/36                  3510                 793   4.58x
+dense          20/36         27/36                  2925                4313   2.72x
+```
+
+- The control works this time: 2 of 36 without the document.
+- Exact pages matched plain text, 36 of 36, for 3.4x fewer input tokens. Nothing needed correcting.
+- Adaptive pages read 32 of 36 and reached 34 of 36 after verify, for 4.6x fewer tokens after paying for the lookups. One remaining miss was a value from the wrong table cell, which exists in the source so verify cannot see it. The other was flagged but the reader did not find the right value in its two allowed searches.
+- Dense pages are not rescued. They read 17 of 36, and verify lifted that to 24 of 36 while costing more in lookups than the page itself, leaving 2.7x. These documents are full of tables, so a misread is often another real number from the same table, and a presence check passes it. The 98% catch rate on synthetic pages does not carry over to number-dense documents.
+- Verify also flagged the two-digit question labels in the answer files, an artefact of the quiz format that readers ignored.
+
+Conclusion: verify is a cheap safety net that helps most where misreads are few and isolated. It does not make very small text usable, and it cannot catch a correct number read from the wrong place.

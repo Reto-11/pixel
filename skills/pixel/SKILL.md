@@ -28,7 +28,7 @@ A page image costs `ceil(w/28) * ceil(h/28)` tokens whatever is drawn on it. Sma
 
 ## Rules
 
-- A number, hash, ID, path, version or command read off any page is a lead, not a fact. Confirm it with `pixel read` before use. In repeated tests even the `exact` preset misread about 2% of random numbers and codes, and `adaptive` about 5%.
+- A number, hash, ID, path, version or command read off any page is a lead, not a fact. Before you finish, run `pixel verify YOUR_ANSWER FILE.px.png` and look up everything it lists with `pixel read --grep`. A value that passes can still be from the wrong row or cell, so fetch as text anything that matters. In repeated tests even the `exact` preset misread about 2% of random numbers and codes, and `adaptive` about 5%.
 - Pages were only read reliably by the largest model tested. A mid-size model managed `exact` pages but not `adaptive` ones, and a small model could read neither. If you are not sure you can read a page, use `pixel read` instead.
 - Never write code or edit a file from a page reading. Fetch the lines as text first.
 - In `--flow` pages a pilcrow marks a line break, and neighbouring table rows can blur together. Use column mode when row identity matters.

@@ -1,0 +1,5 @@
+173	verify /home/user/pixel/bench/runs/2026-12-16-fresh/out/dense-focusvtc.final.txt /home/user/pixel/bench/runs/2026-12-16-fresh/pack/focusvtc.px.png
+76	read ../pack/focusvtc.px.png --grep visual tokens per 32K
+81	read ../pack/focusvtc.px.png --grep eight-needle averages
+78	read ../pack/focusvtc.px.png --grep ^of [0-9.]+/[0-9.]+/[0-9.]+
+70	verify /home/user/pixel/bench/runs/2026-12-16-fresh/out/dense-focusvtc.final.txt /home/user/pixel/bench/runs/2026-12-16-fresh/pack/focusvtc.px.png

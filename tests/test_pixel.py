@@ -75,3 +75,30 @@ def test_adaptive_pages_fit_and_beat_exact_flow_on_prose():
     pages = optical.render_adaptive(text)
     assert all(max(p.image.size) <= 1568 and p.tokens <= 1568 for p in pages)
     assert sum(p.tokens for p in pages) < sum(p.tokens for p in optical.render(text, "exact", flow=True))
+
+
+def test_verify_flags_tokens_absent_from_source(tmp_path, capsys):
+    from pixel import calibrate
+    from pixel.cli import main
+    src = tmp_path / "src.txt"
+    src.write_text("Latency settled near 7204 ms on host GC-7000 after retry_cache_ms was raised.\n")
+    assert calibrate.missing("7204 ms on GC-7000", src.read_text()) == []
+    ans = tmp_path / "ans.txt"
+    ans.write_text("Latency was 7294 ms on host GC-7000 (retry_cache_ms).")
+    assert main(["verify", str(ans), str(src)]) == 1
+    assert "NOT IN SOURCE: 7294" in capsys.readouterr().out
+    ans.write_text("Latency was 7204 ms on host GC-7000.")
+    assert main(["verify", str(ans), str(src)]) == 0
+
+
+def test_calibrate_recommends_by_reading_quality(tmp_path):
+    from pixel import calibrate
+    names = calibrate.make(tmp_path, seed=3)
+    assert len(names) == 3
+    for n in names:
+        truth = (tmp_path / "truth" / f"{n}.txt").read_text()
+        (tmp_path / "out" / f"{n}.txt").write_text(truth if n.startswith("exact") else "nothing legible")
+    assert calibrate.recommend(calibrate.score(tmp_path)) == "exact"
+    for n in names:
+        (tmp_path / "out" / f"{n}.txt").write_text("nothing legible")
+    assert calibrate.recommend(calibrate.score(tmp_path)) == "text"

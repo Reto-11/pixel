@@ -1,0 +1,12 @@
+1. According to the introduction, SEER attributes its higher latency to longer completions; how many tokens long were its completions, as opposed to the 8 tokens of the comparison?
+2. How many backbone parameters does the model card of DeepSeek-V4.1-Flash-1017 state, as reported in the Models paragraph of the setup?
+3. How many questions does the complete Qasper test set used for Kimi-K3 and DeepSeek contain?
+4. In Table 1, what is Qwen's text-mode accuracy (%) on QuALITY?
+5. In Table 1, what is Glyph's image-mode accuracy (%) on QuALITY under its official setting?
+6. How many LongBench examples are evaluated for DeepSeek once its server limit excludes 19 narrativeqa examples?
+7. What is Kimi-K3's normalized LongBench bill when the passage_count subset is left out?
+8. In Table 2, what is Kimi-K3's decode ratio on RULER at 128k tokens?
+9. In the OCR evidence-recovery test on Qwen, how many evidence sentences were recovered (out of 4,359) for questions answered correctly in both modes?
+10. In Table 3, how many extra image-mode decode tokens are reported for Qwen at 14px?
+11. In Table 4, what is the fitted affine intercept in tokens for Qwen at 14px?
+12. In Table 4, what is the approximately noise-corrected power-law exponent for Kimi-K3 (the value in parentheses)?

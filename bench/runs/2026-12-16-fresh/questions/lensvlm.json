@@ -1,0 +1,14 @@
+[
+  {"q": "According to the introduction, up to what effective compression rate (ECR) does LensVLM outperform the baselines across the seven text QA benchmarks?", "a": "10.1"},
+  {"q": "What is the exact name of the backbone model used by the Glyph baseline, as given in the Figure 1 comparison (the one method not using the Qwen backbone)?", "a": "GLM-4.1V-9B"},
+  {"q": "Which model is used as the synthesis model that generates synthetic multi-turn trajectories for hard samples (and also serves as the default LLM judge)?", "a": "Qwen3.5-397B"},
+  {"q": "What accuracy does the untrained Base + Expand baseline (predicting and expanding an image with the base model) yield in the main text QA results?", "a": "39.2%"},
+  {"q": "What accuracy does LensVLM maintain in the main text QA results at the setting where its ECR is 4.3?", "a": "68.9%"},
+  {"q": "To what accuracy does SFT alone lift the model in the main text QA results, before RL is applied?", "a": "63.7%"},
+  {"q": "In the contamination-free replication on post-cutoff data, how many points of gain does LensVLM average across the three ICRs?", "a": "39.7"},
+  {"q": "In the code understanding table, what accuracy does the uncompressed Text baseline achieve?", "a": "65.6"},
+  {"q": "In the code understanding table, what is LensVLM's selection accuracy (Sel. Acc.) at the lowest of the three compression levels?", "a": "55.5"},
+  {"q": "In the native document QA table, what is the ECR of the LensVLM + OCR variant at the highest of the three compression levels?", "a": "13.5"},
+  {"q": "In the native document QA table, what accuracy does the LensVLM + Zoom variant reach at the middle of the three compression levels?", "a": "46.6"},
+  {"q": "In the rendering configuration ablation table, what accuracy does LensVLM achieve with the 145px configuration?", "a": "70.8"}
+]

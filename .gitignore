@@ -7,3 +7,9 @@ bench/runs/*-quality/text/
 bench/runs/*-quality/exact/
 bench/runs/*-quality/adaptive/
 bench/runs/*-quality/questions/
+bench/runs/*-fresh/text/
+bench/runs/*-fresh/exact/
+bench/runs/*-fresh/adaptive/
+bench/runs/*-fresh/dense/
+bench/runs/*-fresh/pack/
+bench/runs/*-fresh/prompts/

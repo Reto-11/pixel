@@ -1,0 +1,14 @@
+[
+  {"q": "According to the introduction, SEER attributes its higher latency to longer completions; how many tokens long were its completions, as opposed to the 8 tokens of the comparison?", "a": "381"},
+  {"q": "How many backbone parameters does the model card of DeepSeek-V4.1-Flash-1017 state, as reported in the Models paragraph of the setup?", "a": "552B"},
+  {"q": "How many questions does the complete Qasper test set used for Kimi-K3 and DeepSeek contain?", "a": "1,451"},
+  {"q": "In Table 1, what is Qwen's text-mode accuracy (%) on QuALITY?", "a": "92.65"},
+  {"q": "In Table 1, what is Glyph's image-mode accuracy (%) on QuALITY under its official setting?", "a": "68.07"},
+  {"q": "How many LongBench examples are evaluated for DeepSeek once its server limit excludes 19 narrativeqa examples?", "a": "2,731"},
+  {"q": "What is Kimi-K3's normalized LongBench bill when the passage_count subset is left out?", "a": "0.783"},
+  {"q": "In Table 2, what is Kimi-K3's decode ratio on RULER at 128k tokens?", "a": "6.38"},
+  {"q": "In the OCR evidence-recovery test on Qwen, how many evidence sentences were recovered (out of 4,359) for questions answered correctly in both modes?", "a": "4,134"},
+  {"q": "In Table 3, how many extra image-mode decode tokens are reported for Qwen at 14px?", "a": "1419"},
+  {"q": "In Table 4, what is the fitted affine intercept in tokens for Qwen at 14px?", "a": "632"},
+  {"q": "In Table 4, what is the approximately noise-corrected power-law exponent for Kimi-K3 (the value in parentheses)?", "a": "1.17"}
+]

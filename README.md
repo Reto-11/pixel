@@ -4,7 +4,7 @@ Cut the tokens a model spends reading text by handing it pixels.
 
 `pixel` does two things:
 
-- **`render`** draws text as dense pages that a vision model reads by sight. A page costs a fixed number of tokens whatever is on it, so small text is cheap text. Measured: **about 5x fewer input tokens with adaptive sizing, and 3.5x at one uniform exact size**, measured on one model family's top model. Repeated blind tests show a small error rate on random numbers and codes (about 2% at the uniform size, about 5% with adaptive sizing), so fetch anything exact as text before using it. Smaller models read these pages badly or not at all. About 7x for gist.
+- **`render`** draws text as dense pages that a vision model reads by sight. A page costs a fixed number of tokens whatever is on it, so small text is cheap text. Measured: **about 5x fewer input tokens with adaptive sizing, and 3.5x at one uniform exact size**, measured on one model family's top model. Repeated blind tests show a small error rate on random numbers and codes (about 2% at the uniform size, about 5% with adaptive sizing), so run `pixel verify` on anything you write and fetch what it flags as text. Smaller models read these pages badly or not at all. About 7x for gist.
 - **`pack`** stores text losslessly with **one pixel per word**, and **`read`** decodes it, whole or in slices. A 9,308-word file becomes a 107x106 image.
 
 ## The 50x question

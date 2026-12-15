@@ -1,0 +1,6 @@
+186	verify /home/user/pixel/bench/runs/2026-12-16-fresh/out/dense-cost.final.txt /home/user/pixel/bench/runs/2026-12-16-fresh/pack/cost.px.png
+2100	read pack/cost.px.png --grep vs\. 8 tokens
+749	read pack/cost.px.png --grep 19 narrativeqa
+1391	read pack/cost.px.png --grep Table 4
+28	read pack/cost.px.png --grep Qwen.{0,4}14.?px
+148	verify out/dense-cost.final.txt pack/cost.px.png

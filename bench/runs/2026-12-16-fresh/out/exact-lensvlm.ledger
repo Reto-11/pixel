@@ -1,0 +1,6 @@
+165	verify /home/user/pixel/bench/runs/2026-12-16-fresh/out/exact-lensvlm.final.txt /home/user/pixel/bench/runs/2026-12-16-fresh/pack/lensvlm.px.png
+19	read pack/lensvlm.px.png --grep LensVLM \+ Zoom
+10	read pack/lensvlm.px.png --grep 145px
+54	read pack/lensvlm.px.png --grep ^4[0-9]\.[0-9]$
+27	read pack/lensvlm.px.png --grep ^70\.[0-9]$
+165	verify /home/user/pixel/bench/runs/2026-12-16-fresh/out/exact-lensvlm.final.txt /home/user/pixel/bench/runs/2026-12-16-fresh/pack/lensvlm.px.png

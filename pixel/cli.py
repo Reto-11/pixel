@@ -8,13 +8,13 @@ from pathlib import Path
 
 from PIL import Image
 
-from . import optical, wordpx
+from . import calibrate, optical, wordpx
 from .tokens import DEFAULT_CHARS_PER_TOKEN, count_text_tokens, estimate_text_tokens, image_tokens
 
 Image.MAX_IMAGE_PIXELS = None
 
 
-ADAPTIVE_NOTE = "words at 7 px, numbers and codes at 10 px; 82/82 numbers and codes read back in the blind test"
+ADAPTIVE_NOTE = "words at 7 px, numbers and codes at 10 px; about 5% of numbers and codes misread in blind tests, so run `pixel verify` on what you write"
 
 
 def _text_tokens(text: str, args) -> tuple[int, str]:
@@ -141,6 +141,37 @@ def cmd_bench(args):
           "word px is what the lossless image would cost as an image: a model cannot read it by sight, only `pixel read` can.")
 
 
+def cmd_verify(args):
+    answer = sys.stdin.read() if args.answer == "-" else Path(args.answer).read_text()
+    source = "\n".join(_load(f) for f in args.sources)
+    checked, bad = len(set(calibrate.hard_tokens(answer))), calibrate.missing(answer, source)
+    for t in bad:
+        print(f"NOT IN SOURCE: {t}")
+    print(f"{checked} numbers, codes and identifiers checked, {len(bad)} not found in the source."
+          + (" Fetch each with `pixel read SOURCE --grep` and correct it." if bad else ""))
+    return 1 if bad else 0
+
+
+def cmd_calibrate(args):
+    root = Path(args.dir)
+    if args.action == "make":
+        for name in calibrate.make(root, args.seed):
+            print(f"read {root / 'blind' / (name + '.png')} and write what it says to {root / 'out' / (name + '.txt')}")
+        print("Use a fresh session of the model under test for each page, with no access to truth/. Then: pixel calibrate score DIR")
+        return
+    rows = calibrate.score(root)
+    if not rows:
+        sys.exit(f"no transcriptions in {root / 'out'}")
+    print(f"{'preset':10} {'runs':>4} {'chars/token':>11} {'words right':>12} {'numbers+codes right':>20} {'misreads a source check catches':>32}")
+    for c, r in rows.items():
+        caught = f"{r['caught']}/{r['wrong']}" if r["wrong"] else "none to catch"
+        print(f"{c:10} {r['runs']:>4} {r['chars'] / r['runs'] / 400:>11.1f} {r['words_ok'] / r['words']:>12.1%} "
+              f"{r['hard_ok']}/{r['hard']:<5} {r['hard_ok'] / r['hard']:>9.1%} {caught:>32}")
+    pick = calibrate.recommend(rows)
+    print(f"recommended: {pick}" + ("" if pick == "text" else ", with `pixel verify` on anything you write")
+          + f" (needs {calibrate.MIN_HARD:.0%} of numbers and codes and {calibrate.MIN_WORDS:.0%} of words read right)")
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="pixel", description="Words as pixels, text as pages.")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -163,6 +194,12 @@ def main(argv=None):
     p.add_argument("file"); p.add_argument("-o", "--out"); p.add_argument("--preset", choices=[*optical.PRESETS, "adaptive"], default="exact")
     p.add_argument("--flow", action="store_true", help="fill every row; newlines become pilcrows, no line numbers")
     p.add_argument("--numbers", type=int, default=5); p.set_defaults(fn=cmd_render)
+    p = sub.add_parser("verify", help="check every number, code and identifier in an answer against the source text")
+    p.add_argument("answer", help="file with what you wrote, or - for stdin"); p.add_argument("sources", nargs="+", help="packed images or text files")
+    p.set_defaults(fn=cmd_verify)
+    p = sub.add_parser("calibrate", help="test whether a model can read the pages, and which preset to use")
+    p.add_argument("action", choices=["make", "score"]); p.add_argument("dir"); p.add_argument("--seed", type=int, default=1)
+    p.set_defaults(fn=cmd_calibrate)
     p = sub.add_parser("bench", parents=[tok], help="token table for files")
     p.add_argument("files", nargs="+"); p.set_defaults(fn=cmd_bench)
     args = ap.parse_args(argv)
@@ -173,11 +210,12 @@ def main(argv=None):
         return args.fn(args)
     buf = io.StringIO()
     with contextlib.redirect_stdout(buf):
-        args.fn(args)
+        rc = args.fn(args)
     sys.stdout.write(buf.getvalue())
     with open(ledger, "a") as f:
         f.write(f"{len(buf.getvalue())}\t{' '.join(sys.argv[1:] if argv is None else argv)}\n")
+    return rc
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

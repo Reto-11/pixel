@@ -1,0 +1,8 @@
+265	verify /home/user/pixel/bench/runs/2026-12-16-fresh/out/dense-lensvlm.final.txt /home/user/pixel/bench/runs/2026-12-16-fresh/pack/lensvlm.px.png
+552	read pack/lensvlm.px.png --grep Sel\. Acc
+37	read pack/lensvlm.px.png --grep LensVLM \+ (OCR|Zoom)
+10	read pack/lensvlm.px.png --grep 145
+6859	read pack/lensvlm.px.png --grep Code understanding -C 22
+716	read pack/lensvlm.px.png --grep LensVLM \+ Zoom -C 22
+507	read pack/lensvlm.px.png --grep 145px -C 12
+205	verify /home/user/pixel/bench/runs/2026-12-16-fresh/out/dense-lensvlm.final.txt /home/user/pixel/bench/runs/2026-12-16-fresh/pack/lensvlm.px.png

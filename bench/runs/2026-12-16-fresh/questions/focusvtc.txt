@@ -1,0 +1,12 @@
+1. How many verified REL-CoT (Reasoning-Evidence Localization chain-of-thought) examples did the FocusVTC authors construct, written as the paper abbreviates it?
+2. At 72 DPI on RULER v1, what score does the introduction report for the Glyph baseline that FocusVTC is compared against?
+3. On MRCR, what macro-average over six length bins and two/four/eight needles does FocusVTC reach after its improvement over the text-input backbone?
+4. To what value does FocusVTC raise the MMMU score, compared with the backbone's score before training?
+5. To what value does FocusVTC raise the MME score, compared with the backbone's score before training?
+6. In the font selection study, how many visual tokens per 32K-token context does DejaVu Sans cost at 9 pt?
+7. What LongBench overall average does the Glyph baseline achieve, making it the strongest VTC baseline that FocusVTC outperforms?
+8. On LongBench, how many points does FocusVTC gain over the same backbone evaluated at a fixed 72 DPI?
+9. What is FocusVTC's eight-needle average on MRCR, with equal weight given to the six context-length bins?
+10. What VTCBench Reasoning score does the FocusVTC w/o SFT variant (direct GRPO) obtain, the one aggregate where it beats full FocusVTC?
+11. For FocusVTC w/o GRPO, to what LongBench score does performance fall when tools are enabled?
+12. What RULER v1 score does FocusVTC w/o GRPO+tools obtain, before GRPO lifts it in the full FocusVTC model?
