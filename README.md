@@ -61,6 +61,16 @@ pixel bench README.md src/*.py
 pixel bench README.md --model claude-opus-5-5   # exact text token counts, needs API credentials
 ```
 
+## Skip coding: our own small transformer
+
+```
+pixel render notes.md --skip          # leave out letters a small built-in model can restore, then render
+pixel skip notes.md --coded -o n.skp  # the shortened text with escape marks
+pixel unskip n.skp                    # the original, restored exactly
+```
+
+`pixel/tinylm.py` is a 247,680-weight character transformer written from scratch in numpy and shipped with trained weights. `skip` asks it to guess each next character and leaves out the ones it gets right with confidence, so "compression" is shown as "compr". Only lowercase letters in plain words are dropped; numbers and codes are written in full. On three unseen papers, exact pages with `--skip` answered 36 of 36 questions for 4.7x fewer tokens than plain text, against 3.5x without it. The quiz only asked for figures, so how well abbreviated prose is understood is untested. Tell the reader the text is abbreviated.
+
 ## Safety net and model check
 
 ```

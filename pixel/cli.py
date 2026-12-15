@@ -105,8 +105,9 @@ def cmd_read(args):
 def cmd_render(args):
     text = Path(args.file).read_text()
     adaptive = args.preset == "adaptive"
-    args.flow = args.flow or adaptive
-    pages = optical.render_adaptive(text, args.tier) if adaptive else optical.render(text, args.preset, args.tier, args.numbers, flow=args.flow)
+    args.flow = args.flow or adaptive or args.skip
+    shown = skip.encode(text, TinyLM.load(), args.tau).display if args.skip else text
+    pages = optical.render_adaptive(shown, args.tier) if adaptive else optical.render(shown, args.preset, args.tier, args.numbers, flow=args.flow)
     out = Path(args.out or args.file + ".pages")
     out.mkdir(parents=True, exist_ok=True)
     for old in out.glob("page-*.png"):
@@ -120,7 +121,8 @@ def cmd_render(args):
         print(f"{path}  {p.image.width}x{p.image.height}  {p.tokens} tokens{span}")
     t, how = _text_tokens(text, args)
     print(f"text {t} tokens ({how}) -> {total} image tokens: {t / total:.2f}x fewer. "
-          f"Preset {args.preset}: {ADAPTIVE_NOTE if adaptive else optical.PRESETS[args.preset].note}.")
+          f"Preset {args.preset}: {ADAPTIVE_NOTE if adaptive else optical.PRESETS[args.preset].note}."
+          + (f" Skip coding left out {1 - len(shown) / len(text):.0%} of the characters: tell the reader the text is abbreviated and numbers are exact." if args.skip else ""))
 
 
 def cmd_bench(args):
@@ -208,6 +210,8 @@ def main(argv=None):
     p = sub.add_parser("render", parents=[tok], help="pages a vision model reads directly")
     p.add_argument("file"); p.add_argument("-o", "--out"); p.add_argument("--preset", choices=[*optical.PRESETS, "adaptive"], default="exact")
     p.add_argument("--flow", action="store_true", help="fill every row; newlines become pilcrows, no line numbers")
+    p.add_argument("--skip", action="store_true", help="first leave out letters the small built-in model can restore (implies --flow)")
+    p.add_argument("--tau", type=float, default=0.5)
     p.add_argument("--numbers", type=int, default=5); p.set_defaults(fn=cmd_render)
     p = sub.add_parser("skip", help="leave out the characters a small built-in model can restore")
     p.add_argument("file"); p.add_argument("-o", "--out"); p.add_argument("--coded", action="store_true", help="keep escape marks so `unskip` restores the original exactly")

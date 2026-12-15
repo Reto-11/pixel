@@ -230,3 +230,49 @@ The small model beats the regex in all three. The dense row is the fair comparis
 | union | 18.5 | 17 of 356 | 2 of 260 | 3 of 3,168 | 22 |
 
 No version is clearly better. The differences are a handful of words across three pages each, which is inside the run-to-run spread seen in the replication study. Two things are worth noting. Surprise sizing moved about a fifth of the rule's tokens down to the small size (mostly underscore identifiers made of ordinary words) and gave the space to names and weekdays, and accuracy did not fall. And the errors that remain in every version are digits and codes that are already drawn at the large size, so choosing which tokens to enlarge is no longer the limit. The limit is that 10 px digits on a 9 px line pitch are misread a few percent of the time. The surprise signal is not adopted in the shipped renderer.
+
+
+## Skip coding with our own small transformer (2026-12-16)
+
+`pixel/tinylm.py` is a character-level transformer written from scratch in numpy (247,680 weights, two layers, 64 characters of context, gradients written by hand and checked numerically). It was trained for 4,500 steps, about 25 minutes on four CPU cores, on 2.5 million characters: the pstack markdown, seven of the related papers and prose from the QuALITY dev file. Final training loss 1.52 nats per character. The three quiz papers were held out.
+
+`pixel/skip.py` uses it as a codec. Walking through the text, it asks the model for its best guess of the next character. Where the model is confident and right, the character is left out. Where it is confident and wrong, an escape mark is written before the real character. The decoder runs the same model and restores the original exactly. A page costs tokens by area, so every character left out is a direct saving, which is not true of text tokens.
+
+Only lowercase letters inside plain words are left out. Words holding a digit or a code shape are written in full. In the first version the rule protected digits but not the punctuation between them, so "92.65" was shown as "9265" and "GLM-4.1V-9B" as "GL41V9". Two readers caught it, and the rule was tightened before the second round below.
+
+### How much it removes
+
+On a 6,000-character sample (first version of the rule), by confidence threshold tau:
+
+| tau | shown to the reader | lossless form with escape marks |
+|---|---|---|
+| 0.5 | 1.41x shorter | 1.17x shorter |
+| 0.6 | 1.34x | 1.20x |
+| 0.7 | 1.28x | 1.20x |
+| 0.8 | 1.23x | 1.19x |
+| 0.9 | 1.15x | 1.14x |
+
+A confident position costs nothing when the guess is right and two characters when it is wrong, so skipping pays when the model's probability is above one half. The measured best lossless threshold is a little higher, 0.6 to 0.7, because a right guess directly before a wrong one must also be written with a mark or the decoder cannot tell whose mark it is. The shown form has no marks: every character missing from it is one the model predicts correctly from the true text before it.
+
+### Does the large model still read it
+
+Same quiz as above: three unseen 22,000-character paper excerpts, 36 questions answered by exact figures, pages at the exact 10 px size, largest model, one run per cell. Plain text is 19,716 estimated tokens.
+
+| what the reader got | correct | page tokens | saving against plain text |
+|---|---|---|---|
+| plain exact pages (from above) | 36/36 | 5,655 | 3.49x |
+| skip-coded pages, tau 0.8 | 36/36 | 4,719 | 4.18x |
+| skip-coded pages, tau 0.5 | 36/36 | 4,173 | 4.72x |
+| first rule, tau 0.8 | 36/36 | 4,524 | 4.36x |
+| first rule, tau 0.5 | 33/36 | 3,939 | 5.01x |
+| first rule, as plain text, tau 0.5 and 0.8 | 36/36 both | | not measurable here |
+
+With numbers protected, skip coding at tau 0.5 takes exact pages from 3.5x to 4.7x with no loss on this quiz. That is a better result than adaptive sizing, which reached 34 of 36 at 4.6x after the verify step.
+
+Limits:
+
+- The quiz asks only for figures, and figures are never abbreviated. It does not test whether the model follows an argument written in abbreviated prose. At tau 0.5 the prose reads like "A recen line o wok propos to compr thm".
+- One run per cell, one model, three documents from one field.
+- As plain text the saving cannot be measured without a tokenizer. Truncated words may cost as many tokens as whole ones, so the gain is only established for pages.
+- Decoding needs bit-identical model outputs. It round-trips on this machine; another CPU or numpy build could differ.
+- The idea is close to known work: predictive coding with escapes is decades old, and LLMLingua-style methods drop tokens a small model finds predictable. Using a tiny character model to shorten words for a page reader, with an exact inverse, was not in the ten papers read, but I have not searched for it specifically.
