@@ -17,7 +17,8 @@ A page image costs `ceil(w/28) * ceil(h/28)` tokens whatever is drawn on it. Sma
 1. Pack once, so exact text is always one command away:
    `pixel pack FILE` writes `FILE.px.png`.
 2. Render and read the pages:
-   - Prose and docs: `pixel render FILE --flow`
+   - Prose and docs: `pixel render FILE --preset adaptive` (about 5x; words small, numbers and codes large)
+   - Prose where every character must be safe: `pixel render FILE --flow`
    - Code, tables, logs: `pixel render FILE` (columns, line number every 5 lines)
    - Only the gist: add `--preset dense`
    Read each `page-NNN.png` it lists with your image-reading tool.

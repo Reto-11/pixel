@@ -68,3 +68,10 @@ def test_index_outline_and_read_on_plain_text(tmp_path, capsys):
     assert capsys.readouterr().out.splitlines() == ["4:5  # One", "6:8  ## Two"]
     main(["read", str(tmp_path / "a.md"), "--grep", "42"])
     assert capsys.readouterr().out == "7:y 42\n"
+
+
+def test_adaptive_pages_fit_and_beat_exact_flow_on_prose():
+    text = "\n".join("The nightly review of the billing pipeline found that queue depth had drifted to %d again." % i for i in range(300))
+    pages = optical.render_adaptive(text)
+    assert all(max(p.image.size) <= 1568 and p.tokens <= 1568 for p in pages)
+    assert sum(p.tokens for p in pages) < sum(p.tokens for p in optical.render(text, "exact", flow=True))

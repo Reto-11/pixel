@@ -4,7 +4,7 @@ Cut the tokens a model spends reading text by handing it pixels.
 
 `pixel` does two things:
 
-- **`render`** draws text as dense pages that a vision model reads by sight. A page costs a fixed number of tokens whatever is on it, so small text is cheap text. Measured: **3.5x fewer input tokens with every character read back correctly**, 4.3x at 98.9%, about 7x for gist.
+- **`render`** draws text as dense pages that a vision model reads by sight. A page costs a fixed number of tokens whatever is on it, so small text is cheap text. Measured: **about 5x fewer input tokens with adaptive sizing, and 3.5x at one uniform exact size**, both with numbers and codes read back correctly in blind tests. About 7x for gist.
 - **`pack`** stores text losslessly with **one pixel per word**, and **`read`** decodes it, whole or in slices. A 9,308-word file becomes a 107x106 image.
 
 ## The 50x question
@@ -35,10 +35,12 @@ pixel render notes.md --flow
 
 | Preset | Font | Reads back | Reduction with `--flow` |
 |---|---|---|---|
+| `adaptive` | words 7 px, numbers and codes 10 px | 82/82 numbers and codes | about 5x |
 | `exact` (default) | 10 px | 100% of random digits and codes | about 3.5x |
 | `balanced` | 9 px | 98.9% | about 4.3x |
 | `dense` | 7 px | 95% | about 7x |
 
+- `adaptive` draws ordinary words small and numbers, codes, paths and identifiers at the exact size. It always fills every row.
 - `--flow` fills every row and marks source line breaks with a pilcrow. It is the densest layout. It drops line numbers and blurs table rows.
 - Without `--flow`, text is set in newspaper columns with a source line number every 5 lines. Use it for code and tables.
 - `--tier hires` makes 1932x1932 pages for Claude 4.7 and later. The default page fits every Claude vision model.

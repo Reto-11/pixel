@@ -1,0 +1,69 @@
+During the manual review of the ingest pipeline, Odessa noted that the queue depth had drifted to 32038 and asked the growth team to open ticket 
+#37656 before the Wednesday release.
+The search service was moved to host ST-550 after 21 failed health checks, and Ilyane confirmed that latency settled near 135 ms once the nightly 
+backup had finished.
+Nobody on the reliability team could explain why the ingest job kept writing to bucket MB-3146, so the final cleanup was postponed and the budget was
+cut from 97372 to 730 credits.
+The payment service was moved to host VW-6338 after 55 failed health checks, and Ilyane confirmed that latency settled near 711 ms once the nightly
+backup had finished.
+During the second review of the login pipeline, Renwick noted that the queue depth had drifted to 50678 and asked the storage team to open ticket 
+#44407 before the Friday release.
+Nobody on the data team could explain why the export job kept writing to bucket DQ-5902, so the partial cleanup was postponed and the budget was cut 
+from 15709 to 363 credits.
+During the routine review of the billing pipeline, Ilyane noted that the queue depth had drifted to 93464 and asked the platform team to open ticket 
+#65998 before the Thursday release.
+During the partial review of the ingest pipeline, Farrow noted that the queue depth had drifted to 41696 and asked the reliability team to open ticket 
+#11726 before the Monday release.
+During the manual review of the payment pipeline, Sato noted that the queue depth had drifted to 54386 and asked the storage team to open ticket 
+#32682 before the Friday release.
+During the automated review of the search pipeline, Quill noted that the queue depth had drifted to 84365 and asked the platform team to open ticket 
+#10467 before the Tuesday release.
+Quill and Sato agreed that the urgent rollout should wait until the data team sets retry_metrics_ms to 62079 and the error mask reads 
+0x1181 on every node.
+Nobody on the platform team could explain why the cache job kept writing to bucket PY-5914, so the second cleanup was postponed and the budget was 
+cut from 87657 to 522 credits.
+During the manual review of the login pipeline, Vexley noted that the queue depth had drifted to 75559 and asked the platform team to open ticket 
+#75018 before the Thursday release.
+The payment service was moved to host HQ-7221 after 44 failed health checks, and Renwick confirmed that latency settled near 152 ms once the 
+nightly backup had finished.
+Nobody on the reliability team could explain why the billing job kept writing to bucket CJ-8852, so the urgent cleanup was postponed and the budget 
+was cut from 42560 to 650 credits.
+The ingest service was moved to host GP-8326 after 45 failed health checks, and Umber confirmed that latency settled near 390 ms once the second 
+backup had finished.
+Nobody on the data team could explain why the export job kept writing to bucket BN-5528, so the second cleanup was postponed and the budget was cut 
+from 19840 to 756 credits.
+During the urgent review of the ingest pipeline, Ilyane noted that the queue depth had drifted to 91750 and asked the storage team to open ticket 
+#53480 before the Thursday release.
+Nobody on the platform team could explain why the cache job kept writing to bucket LJ-3856, so the quarterly cleanup was postponed and the budget was
+cut from 3464 to 148 credits.
+During the routine review of the routing pipeline, Ilyane noted that the queue depth had drifted to 60866 and asked the platform team to open ticket 
+#51848 before the Wednesday release.
+The export service was moved to host KA-4209 after 46 failed health checks, and Brakk confirmed that latency settled near 642 ms once the partial 
+backup had finished.
+Nobody on the growth team could explain why the metrics job kept writing to bucket RN-2628, so the nightly cleanup was postponed and the budget was 
+cut from 46450 to 391 credits.
+Nobody on the data team could explain why the metrics job kept writing to bucket FD-2839, so the urgent cleanup was postponed and the budget was cut 
+from 54800 to 736 credits.
+Nobody on the data team could explain why the archive job kept writing to bucket ZV-7766, so the partial cleanup was postponed and the budget was cut
+from 18638 to 354 credits.
+Nobody on the storage team could explain why the ingest job kept writing to bucket WH-4520, so the manual cleanup was postponed and the budget was 
+cut from 7492 to 705 credits.
+Nobody on the growth team could explain why the export job kept writing to bucket SZ-8753, so the final cleanup was postponed and the budget was cut 
+from 44130 to 924 credits.
+Nobody on the identity team could explain why the export job kept writing to bucket CZ-2540, so the routine cleanup was postponed and the budget was 
+cut from 41458 to 882 credits.
+Nobody on the growth team could explain why the routing job kept writing to bucket NM-4839, so the automated cleanup was postponed and the budget was
+cut from 95992 to 735 credits.
+Nobody on the identity team could explain why the cache job kept writing to bucket AX-9873, so the manual cleanup was postponed and the budget was 
+cut from 73296 to 569 credits.
+Odessa and Wren agreed that the delayed rollout should wait until the growth team sets retry_routing_ms to 67055 and the error mask reads 
+0xC8D3 on every node.
+Quill and Quill agreed that the manual rollout should wait until the identity team sets retry_ingest_ms to 61077 and the error mask reads 
+0x69DD on every node.
+During the second review of the billing pipeline, Farrow noted that the queue depth had drifted to 15489 and asked the growth team to open ticket 
+#98792 before the Monday release.
+Nobody on the data team could explain why the search job kept writing to bucket SM-8674, so the automated cleanup was postponed and the budget was 
+cut from 68319 to 291 credits.
+Farrow and Farrow agreed that the second rollout should wait until the identity team sets retry_payment_ms to 38968 and the error mask reads 
+0x47B4 on every node.
+Odessa and Calder agreed that the urgent rollout should wait until the reliability team sets retry_search_ms to 51008 and the error mask 

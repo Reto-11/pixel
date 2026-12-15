@@ -74,3 +74,41 @@ It does not work. Pages are in `bench/runs/2026-12-15-interlace/`, made by `benc
 | 10 px, 4 px pitch, cyan, magenta, yellow | 24.4 | 34.0% | 128/456 (28.1%) |
 
 Colour made no measurable difference against the black control. In the three-colour page the reader could only see the magenta lines. The model does not separate overlapping text by ink colour, so colour channels are not extra reading capacity on this model.
+
+## Adaptive sizing: pixels in proportion to how hard a token is to guess
+
+Idea, from rate-distortion theory: a reader recovers predictable text from little evidence and needs more evidence for text it cannot predict. So draw ordinary words small and draw digits, codes and identifiers at the size that reads exactly. Digits and capitals have no descenders, so both sizes fit one 9 px line pitch.
+
+Pages are prose with random names, numbers and codes mixed in (about 9% of characters are numbers or codes). Files are in `bench/runs/2026-12-15-adaptive/`, made by `bench/adaptive.py`. One blind run each.
+
+| Encoding | Chars per image token | Chars correct | Numbers and codes correct |
+|---|---|---|---|
+| All 10 px (the `exact` preset) | 10.3 | 99.98% | 60/61 |
+| All 7 px (the `dense` preset) | 14.8 | 99.58% | 78/84 (92.9%) |
+| **Words 7 px, hard tokens 10 px, 9 px pitch** (`adaptive`) | 13.4 | 100% | 82/82 |
+| Words 6 px, hard tokens 10 px, 8 px pitch | 15.2 | 99.35% | 86/89 (96.6%) |
+| Words 5 px, hard tokens 10 px, 8 px pitch | 17.2 | 98.99% | 95/97 (97.9%) |
+
+- The adaptive page carried 30% more text per token than the all-exact page and read back with no errors.
+- Below 7 px the reader does not fail visibly. It substitutes a plausible word: "cache" became "export", "Zane" became "Sato", "platform" became "data". Of 19 wrong tokens on the 5 px page, 17 were words or names swapped this way. That is the unsafe kind of error, so `adaptive` stops at 7 px.
+- The 10 px control missed 1 of 61 here, so differences of one or two items are inside the noise of a single run.
+
+On real files `pixel render --preset adaptive` gives 4.8x to 5.6x fewer tokens than text (estimated at 3.3 chars per token), against 3.4x to 3.55x for `exact --flow`.
+
+Question test: the pstack README as 2 adaptive pages is 1,989 image tokens. A fresh reader got 9 of 10 lookups right, and flagged the tenth as uncertain: one digit wrong in a 19-digit ID. The earlier `balanced --flow` run (2,379 tokens) also got 9 of 10, with a different miss.
+
+## Negative result: Chinese characters as a denser alphabet
+
+Idea: one Chinese character carries about 11.9 bits when drawn from the 3,755 common characters, against about 6 for a letter or digit. If the model read them as small as Latin text, each image token would carry more.
+
+It does not. Pages of random common characters, Noto Sans SC and WenQuanYi Zen Hei, one blind run each. Files in `bench/runs/2026-12-15-hanzi/`, scored by `bench/hanzi_score.py`.
+
+| Size | Chars per image token | Chars correct |
+|---|---|---|
+| 14 px | 4.0 | 60.0% |
+| 12 px (Noto) | 5.3 | 26.9% |
+| 12 px (WenQuanYi) | 5.3 | 26.7% |
+| 10 px | 7.8 | 3.1% |
+| 9 px | 9.6 | 1.2% |
+
+Even at 14 px the page delivers roughly 25 bits per image token. Latin text at 10 px delivers about 10 characters per token with essentially no errors. Random characters are a harsh test, since real Chinese text can be guessed from context, but the guessing is exactly the silent-substitution failure seen above.

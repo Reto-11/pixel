@@ -1,0 +1,69 @@
+During the manual review of the search pipeline, Wren noted that the queue depth had drifted to 54121 and asked the identity team to open ticket #91737 before the Thursday 
+release.
+The export service was moved to host HH-174 after 54 failed health checks, and Brakk confirmed that latency settled near 522 ms once the automated backup had finished.
+Nobody on the platform team could explain why the cache job kept writing to bucket MY-413, so the delayed cleanup was postponed and the budget was cut from 13477 to 739 
+credits.
+Mavrel and Sato agreed that the nightly rollout should wait until the data team sets retry_export_ms to 47596 and the error mask reads 0x5A35 on every node.
+Nobody on the data team could explain why the metrics job kept writing to bucket YV-8932, so the quarterly cleanup was postponed and the budget was cut from 24254 to 958
+credits.
+During the partial review of the payment pipeline, Dunmore noted that the queue depth had drifted to 40224 and asked the storage team to open ticket #78321 before the Friday 
+release.
+Nobody on the storage team could explain why the export job kept writing to bucket VF-7842, so the nightly cleanup was postponed and the budget was cut from 74150 to 177
+credits.
+The routing service was moved to host WU-9862 after 12 failed health checks, and Zane confirmed that latency settled near 876 ms once the nightly backup had finished.
+During the automated review of the export pipeline, Brakk noted that the queue depth had drifted to 7786 and asked the reliability team to open ticket #10830 before the Monday
+release.
+During the automated review of the payment pipeline, Mavrel noted that the queue depth had drifted to 48766 and asked the data team to open ticket #33215 before the Tuesday 
+release.
+During the delayed review of the routing pipeline, Galt noted that the queue depth had drifted to 59115 and asked the identity team to open ticket #41248 before the Tuesday 
+release.
+During the final review of the routing pipeline, Farrow noted that the queue depth had drifted to 14381 and asked the platform team to open ticket #56903 before the Wednesday
+release.
+During the routine review of the routing pipeline, Zane noted that the queue depth had drifted to 73456 and asked the growth team to open ticket #41673 before the Monday 
+release.
+During the second review of the login pipeline, Yarrow noted that the queue depth had drifted to 6403 and asked the storage team to open ticket #23741 before the Thursday 
+release.
+Nobody on the platform team could explain why the export job kept writing to bucket RS-5105, so the nightly cleanup was postponed and the budget was cut from 18661 to 
+171 credits.
+During the delayed review of the billing pipeline, Esker noted that the queue depth had drifted to 76878 and asked the platform team to open ticket #47266 before the Friday 
+release.
+The archive service was moved to host NX-5257 after 30 failed health checks, and Umber confirmed that latency settled near 748 ms once the automated backup had finished.
+The routing service was moved to host ZX-9962 after 4 failed health checks, and Hobb confirmed that latency settled near 892 ms once the delayed backup had finished.
+Umber and Tosk agreed that the nightly rollout should wait until the data team sets retry_cache_ms to 72991 and the error mask reads 0x14DB on every node.
+Vexley and Renwick agreed that the delayed rollout should wait until the storage team sets retry_payment_ms to 66826 and the error mask reads 0x1772 on every 
+node.
+Nobody on the storage team could explain why the billing job kept writing to bucket MV-7863, so the routine cleanup was postponed and the budget was cut from 97958 to 
+369 credits.
+Nobody on the storage team could explain why the login job kept writing to bucket RH-3870, so the delayed cleanup was postponed and the budget was cut from 80705 to 358 
+credits.
+Nobody on the growth team could explain why the metrics job kept writing to bucket VU-1599, so the nightly cleanup was postponed and the budget was cut from 25010 to 169
+credits.
+Esker and Zane agreed that the second rollout should wait until the reliability team sets retry_payment_ms to 25882 and the error mask reads 0x24F8 on every 
+node.
+During the final review of the metrics pipeline, Ilyane noted that the queue depth had drifted to 1338 and asked the platform team to open ticket #74057 before the Thursday 
+release.
+Odessa and Hobb agreed that the final rollout should wait until the platform team sets retry_search_ms to 10998 and the error mask reads 0xA82F on every node.
+Nobody on the platform team could explain why the login job kept writing to bucket UA-5007, so the delayed cleanup was postponed and the budget was cut from 50867 to 515
+credits.
+The cache service was moved to host SN-8736 after 35 failed health checks, and Esker confirmed that latency settled near 555 ms once the partial backup had finished.
+Brakk and Wren agreed that the delayed rollout should wait until the storage team sets retry_metrics_ms to 13180 and the error mask reads 0x5484 on every 
+node.
+The archive service was moved to host RN-9209 after 37 failed health checks, and Calder confirmed that latency settled near 701 ms once the automated backup had finished.
+Ilyane and Dunmore agreed that the automated rollout should wait until the identity team sets retry_login_ms to 31851 and the error mask reads 0xB1AC on every 
+node.
+During the final review of the archive pipeline, Wren noted that the queue depth had drifted to 45347 and asked the data team to open ticket #55254 before the Thursday 
+release.
+Nobody on the platform team could explain why the export job kept writing to bucket UC-3993, so the manual cleanup was postponed and the budget was cut from 12589 to 569
+credits.
+Odessa and Farrow agreed that the automated rollout should wait until the growth team sets retry_ingest_ms to 42139 and the error mask reads 0xCF4A on every 
+node.
+Nobody on the identity team could explain why the export job kept writing to bucket TB-8838, so the routine cleanup was postponed and the budget was cut from 44464 to 
+440 credits.
+During the second review of the metrics pipeline, Renwick noted that the queue depth had drifted to 70209 and asked the data team to open ticket #57848 before the Tuesday 
+release.
+Hobb and Umber agreed that the routine rollout should wait until the growth team sets retry_payment_ms to 5442 and the error mask reads 0x709F on every node.
+During the nightly review of the search pipeline, Galt noted that the queue depth had drifted to 19763 and asked the identity team to open ticket #34319 before the Friday 
+release.
+Odessa and Dunmore agreed that the urgent rollout should wait until the storage team sets retry_routing_ms to 38958 and the error mask reads 0xCBD5 on every 
+node.
+The cache service was moved to host YG-2329 after 23 failed health checks, and Renwick confirmed that latency settled near 34 ms once the delayed backup had finished.

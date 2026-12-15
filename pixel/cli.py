@@ -14,6 +14,9 @@ from .tokens import DEFAULT_CHARS_PER_TOKEN, count_text_tokens, estimate_text_to
 Image.MAX_IMAGE_PIXELS = None
 
 
+ADAPTIVE_NOTE = "words at 7 px, numbers and codes at 10 px; 82/82 numbers and codes read back in the blind test"
+
+
 def _text_tokens(text: str, args) -> tuple[int, str]:
     if args.model:
         return count_text_tokens(text, args.model), f"counted by {args.model}"
@@ -100,7 +103,9 @@ def cmd_read(args):
 
 def cmd_render(args):
     text = Path(args.file).read_text()
-    pages = optical.render(text, args.preset, args.tier, args.numbers, flow=args.flow)
+    adaptive = args.preset == "adaptive"
+    args.flow = args.flow or adaptive
+    pages = optical.render_adaptive(text, args.tier) if adaptive else optical.render(text, args.preset, args.tier, args.numbers, flow=args.flow)
     out = Path(args.out or args.file + ".pages")
     out.mkdir(parents=True, exist_ok=True)
     for old in out.glob("page-*.png"):
@@ -114,11 +119,11 @@ def cmd_render(args):
         print(f"{path}  {p.image.width}x{p.image.height}  {p.tokens} tokens{span}")
     t, how = _text_tokens(text, args)
     print(f"text {t} tokens ({how}) -> {total} image tokens: {t / total:.2f}x fewer. "
-          f"Preset {args.preset}: {optical.PRESETS[args.preset].note}.")
+          f"Preset {args.preset}: {ADAPTIVE_NOTE if adaptive else optical.PRESETS[args.preset].note}.")
 
 
 def cmd_bench(args):
-    print(f"{'file':32} {'chars':>8} {'text tok':>9} | " + " | ".join(f"{p + ('+flow' if f else ''):>14}" for p in optical.PRESETS for f in (False, True)) + f" | {'word px':>8}")
+    print(f"{'file':32} {'chars':>8} {'text tok':>9} | " + " | ".join(f"{p + ('+flow' if f else ''):>14}" for p in optical.PRESETS for f in (False, True)) + f" | {'adaptive':>14} | {'word px':>8}")
     for src in args.files:
         text = Path(src).read_text()
         t, _ = _text_tokens(text, args)
@@ -127,6 +132,8 @@ def cmd_bench(args):
             for flow in (False, True):
                 v = sum(pg.tokens for pg in optical.render(text, p, args.tier, flow=flow))
                 cells.append(f"{v:>7} {t / v:5.2f}x")
+        v = sum(pg.tokens for pg in optical.render_adaptive(text, args.tier))
+        cells.append(f"{v:>7} {t / v:5.2f}x")
         wp = wordpx.encode(text)
         cells.append(f"{image_tokens(*wp.size):>8}")
         print(f"{Path(src).name[:32]:32} {len(text):>8} {t:>9} | " + " | ".join(cells))
@@ -153,7 +160,7 @@ def main(argv=None):
     p = sub.add_parser("outline", help="section headings with line ranges")
     p.add_argument("file"); p.set_defaults(fn=cmd_outline)
     p = sub.add_parser("render", parents=[tok], help="pages a vision model reads directly")
-    p.add_argument("file"); p.add_argument("-o", "--out"); p.add_argument("--preset", choices=optical.PRESETS, default="exact")
+    p.add_argument("file"); p.add_argument("-o", "--out"); p.add_argument("--preset", choices=[*optical.PRESETS, "adaptive"], default="exact")
     p.add_argument("--flow", action="store_true", help="fill every row; newlines become pilcrows, no line numbers")
     p.add_argument("--numbers", type=int, default=5); p.set_defaults(fn=cmd_render)
     p = sub.add_parser("bench", parents=[tok], help="token table for files")

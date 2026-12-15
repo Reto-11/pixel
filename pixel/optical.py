@@ -4,6 +4,7 @@ A page costs ceil(w/28) * ceil(h/28) tokens whatever is drawn on it, so the savi
 the number of characters that fit in a 28x28 patch and still read back correctly.
 """
 import math
+import re
 import textwrap
 from dataclasses import dataclass
 from pathlib import Path
@@ -29,6 +30,9 @@ PRESETS = {
     "balanced": Preset(9, 10, "98.9% of random digits and codes read back"),
     "dense": Preset(7, 8, "95% of random digits and codes read back: gist only, verify anything exact"),
 }
+# Adaptive layout: guessable words small, unguessable tokens at the exact size, one shared line pitch.
+ADAPTIVE = (7, 10, 9)  # word px, hard-token px, line pitch px
+HARD = re.compile(r"\d|_|@|[a-z][A-Z]|[A-Z]{2}|[/\\\\]|\.\w")  # digits, identifiers, acronyms, paths, dotted names
 PAGES = {"standard": (1092, 1120), "hires": (1932, 1932)}
 
 
@@ -102,4 +106,52 @@ def render(text: str, preset: str = "balanced", tier: str = "standard", numbers:
                 d.line((x - gap // 2, 0, x - gap // 2, h), fill=170)
             d.text((x, r * p.line), s, font=font, fill=0)
         pages.append(Page(im, chunk[0][0], chunk[-1][0]))
+    return pages
+
+
+def render_adaptive(text: str, tier: str = "standard") -> list[Page]:
+    """Spend pixels where the text is hard to guess.
+
+    A reader recovers ordinary words from context at 7 px, but misreads digits and codes there.
+    So words are drawn at 7 px and tokens matching HARD at 10 px. Digits and capitals have no
+    descenders, which lets both sizes share a 9 px line pitch. Lines flow edge to edge, with a
+    pilcrow for each source newline.
+    """
+    small_px, big_px, pitch = ADAPTIVE
+    small, big = ImageFont.truetype(str(FONT), small_px), ImageFont.truetype(str(FONT), big_px)
+    base = big.getmetrics()[0]
+    drop = base - small.getmetrics()[0] - 1
+    width, height = PAGES[tier]
+    src = text.expandtabs(2).split("\n")
+    if src and src[-1] == "":
+        src.pop()
+    rows_per_page = (height - 4) // pitch
+    rows: list[list[tuple[float, str, bool]]] = [[]]
+    x = 0.0
+    for tok in re.findall(r"\s+|\S+", (NEWLINE + " ").join(l.rstrip() for l in src)):
+        hard = bool(HARD.search(tok))
+        font = big if hard else small
+        while tok:
+            fit = tok
+            while font.getlength(fit) > width - x and len(fit) > 1 and x == 0:
+                fit = fit[:-1]  # a token wider than the page is split
+            if font.getlength(fit) > width - x:
+                rows.append([])
+                x = 0.0
+                if tok.isspace():
+                    break
+                continue
+            rows[-1].append((x, fit, hard))
+            x += font.getlength(fit)
+            tok = tok[len(fit):]
+    pages = []
+    for start in range(0, len(rows), rows_per_page):
+        chunk = rows[start : start + rows_per_page]
+        h = min(height, -(-(len(chunk) * pitch + 4) // PATCH) * PATCH)
+        im = Image.new("L", (width, h), 255)
+        d = ImageDraw.Draw(im)
+        for r, row in enumerate(chunk):
+            for px, s, hard in row:
+                d.text((px, r * pitch + (0 if hard else drop)), s, font=big if hard else small, fill=0)
+        pages.append(Page(im, 0, 0))
     return pages
