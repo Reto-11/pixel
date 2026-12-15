@@ -13,3 +13,4 @@ bench/runs/*-fresh/adaptive/
 bench/runs/*-fresh/dense/
 bench/runs/*-fresh/pack/
 bench/runs/*-fresh/prompts/
+bench/runs/surprisal-weights.npz

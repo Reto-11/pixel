@@ -109,7 +109,16 @@ def render(text: str, preset: str = "balanced", tier: str = "standard", numbers:
     return pages
 
 
-def render_adaptive(text: str, tier: str = "standard", page: tuple[int, int] | None = None) -> list[Page]:
+def adaptive_tokens(text: str) -> list[str]:
+    """The pieces render_adaptive lays out: runs of spaces and runs of anything else, newlines as pilcrows."""
+    src = text.expandtabs(2).split("\n")
+    if src and src[-1] == "":
+        src.pop()
+    return re.findall(r"\s+|\S+", (NEWLINE + " ").join(l.rstrip() for l in src))
+
+
+def render_adaptive(text: str, tier: str = "standard", page: tuple[int, int] | None = None,
+                    flags: list[bool] | None = None) -> list[Page]:
     """Spend pixels where the text is hard to guess.
 
     A reader recovers ordinary words from context at 7 px, but misreads digits and codes there.
@@ -122,14 +131,11 @@ def render_adaptive(text: str, tier: str = "standard", page: tuple[int, int] | N
     base = big.getmetrics()[0]
     drop = base - small.getmetrics()[0] - 1
     width, height = page or PAGES[tier]
-    src = text.expandtabs(2).split("\n")
-    if src and src[-1] == "":
-        src.pop()
     rows_per_page = (height - 4) // pitch
     rows: list[list[tuple[float, str, bool]]] = [[]]
     x = 0.0
-    for tok in re.findall(r"\s+|\S+", (NEWLINE + " ").join(l.rstrip() for l in src)):
-        hard = bool(HARD.search(tok))
+    for n, tok in enumerate(adaptive_tokens(text)):
+        hard = bool(HARD.search(tok)) if flags is None else flags[n]  # flags: one per token, True draws it large
         font = big if hard else small
         while tok:
             fit = tok

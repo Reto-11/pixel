@@ -218,3 +218,15 @@ Conclusion: verify is a cheap safety net that helps most where misreads are few 
 | second model, adaptive | 2,595 | 33 | 0.882 | 0.774 |
 
 The small model beats the regex in all three. The dense row is the fair comparison, because on adaptive pages the regex's own picks were already drawn larger. The gain there is small. What the model adds is words the regex cannot see: the misread ordinary words on dense pages were mostly invented names (Mavrel, Ilyane, Yarrow), and those sit at the 85th percentile of surprise among non-flagged words. The score is summed over a word's characters, so part of it is word length. This is one training run on synthetic test pages, and sizing by surprise has not been rendered or read back.
+
+### Pages sized by surprise, read back
+
+`bench/surprise_pages.py` renders three versions of a full 400-token page and has each read blind by the largest model, three fresh pages per version. "Surprise" draws the same number of tokens large as the rule does, chosen by surprise per character. "Union" keeps the rule's tokens and adds the most surprising other words.
+
+| version | chars per token | numbers and codes wrong | names and weekdays wrong | other words wrong | all wrong |
+|---|---|---|---|---|---|
+| rule (shipped) | 18.9 | 25 of 365 | 3 of 266 | 4 of 3,235 | 32 |
+| surprise | 18.9 | 23 of 365 | 2 of 266 | 0 of 3,235 | 25 |
+| union | 18.5 | 17 of 356 | 2 of 260 | 3 of 3,168 | 22 |
+
+No version is clearly better. The differences are a handful of words across three pages each, which is inside the run-to-run spread seen in the replication study. Two things are worth noting. Surprise sizing moved about a fifth of the rule's tokens down to the small size (mostly underscore identifiers made of ordinary words) and gave the space to names and weekdays, and accuracy did not fall. And the errors that remain in every version are digits and codes that are already drawn at the large size, so choosing which tokens to enlarge is no longer the limit. The limit is that 10 px digits on a 9 px line pitch are misread a few percent of the time. The surprise signal is not adopted in the shipped renderer.
