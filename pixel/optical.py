@@ -58,7 +58,7 @@ def _rows(src: list[str], body: int, numbers: int, gutter: int) -> list[tuple[in
 
 
 def render(text: str, preset: str = "balanced", tier: str = "standard", numbers: int = 5,
-           max_cols: int = 100, flow: bool = False) -> list[Page]:
+           max_cols: int = 100, flow: bool = False, page: tuple[int, int] | None = None) -> list[Page]:
     """Lay text out in newspaper columns, read top to bottom then left to right.
 
     numbers: print the source line number every N lines (0 = off).
@@ -67,7 +67,7 @@ def render(text: str, preset: str = "balanced", tier: str = "standard", numbers:
     p = PRESETS[preset]
     font = ImageFont.truetype(str(FONT), p.px)
     adv = font.getlength("M")
-    width, height = PAGES[tier]
+    width, height = page or PAGES[tier]
     assert max(width, height) <= TIERS[tier][0] and image_tokens(width, height) <= TIERS[tier][1]
     src = text.expandtabs(2).split("\n")
     if src and src[-1] == "":
@@ -109,7 +109,7 @@ def render(text: str, preset: str = "balanced", tier: str = "standard", numbers:
     return pages
 
 
-def render_adaptive(text: str, tier: str = "standard") -> list[Page]:
+def render_adaptive(text: str, tier: str = "standard", page: tuple[int, int] | None = None) -> list[Page]:
     """Spend pixels where the text is hard to guess.
 
     A reader recovers ordinary words from context at 7 px, but misreads digits and codes there.
@@ -121,7 +121,7 @@ def render_adaptive(text: str, tier: str = "standard") -> list[Page]:
     small, big = ImageFont.truetype(str(FONT), small_px), ImageFont.truetype(str(FONT), big_px)
     base = big.getmetrics()[0]
     drop = base - small.getmetrics()[0] - 1
-    width, height = PAGES[tier]
+    width, height = page or PAGES[tier]
     src = text.expandtabs(2).split("\n")
     if src and src[-1] == "":
         src.pop()

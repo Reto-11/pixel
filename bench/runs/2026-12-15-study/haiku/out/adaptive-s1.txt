@@ -1,0 +1,6 @@
+The payment service was moved to host MF-9183 after 47 failed health checks, and Quill confirmed that latency settled near 404 ms once the delayed backup finished.
+Nobody on the reliability team could explain why the payment job kept writing to bucket MF-2210 once the archive job was paused, so Esker asked the team to open ticket #88921 before the Thursday release.
+The storage team said the restore finished at 0.7 and the queue depth dropped to 1932 after the retry policy was changed; Rork confirmed that the nightly rollout would wait until the search index was rebuilt at 88.4 percent.
+The reporting job was moved to host BQ-3327, and Sato confirmed that latency settled near 1184 ms after 55 failed health checks; the owner asked for ticket #74410 to track the regression.
+Nobody on the platform team could explain why the cache rebuild skipped 12 partitions, and Ilyane said the error rate stayed at 0.0231 until the manual rollback was applied at 17:40.
+The login service was moved to host CF-6484 after 44 failed health checks, and Brakt noted that the queue depth held at 20712 for most of the night.

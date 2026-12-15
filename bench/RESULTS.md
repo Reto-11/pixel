@@ -112,3 +112,63 @@ It does not. Pages of random common characters, Noto Sans SC and WenQuanYi Zen H
 | 9 px | 9.6 | 1.2% |
 
 Even at 14 px the page delivers roughly 25 bits per image token. Latin text at 10 px delivers about 10 characters per token with essentially no errors. Random characters are a harsh test, since real Chinese text can be guessed from context, but the guessing is exactly the silent-substitution failure seen above.
+
+
+## Replication study (2026-12-15)
+
+Everything above this line came from one run per condition on one model. This section repeats the work. Scripts: `bench/study.py` (blind transcription of one full 560x560 page, 400 image tokens, made by the shipped renderer) and `bench/quality.py`. Raw pages, truths and transcriptions are in `bench/runs/2026-12-15-study/`. The older one-off scripts moved to `bench/archive/` and still carry scratch-folder paths.
+
+### Repeated runs, largest model
+
+Each run is a fresh page with new random names, numbers and codes, read by a fresh session.
+
+| preset | runs | chars per image token | characters correct, mean (worst run) | numbers and codes correct | per run |
+|---|---|---|---|---|---|
+| exact + flow (10 px) | 5 | 11.4 | 99.96% (99.91%) | 320/326 = 98.2% | 65/67, 68/68, 61/63, 64/64, 62/64 |
+| adaptive (7 px words, 10 px hard tokens) | 5 | 18.9 | 99.83% (99.71%) | 533/564 = 94.5% | 112/114, 105/113, 105/116, 102/107, 109/114 |
+| dense + flow (7 px) | 3 | 22.8 | 99.12% (98.97%) | 270/397 = 68.0% | 87/130, 88/130, 95/137 |
+
+What changed against the single runs:
+
+- The 10 px size is not exact. The first run scored 166/166. Over five more runs two were perfect and three had one to three wrong digits or letters. Typical errors: `7204` read as `7294`, `GC-7000` as `CC-7000`.
+- Adaptive sizing does not keep hard tokens as safe as the uniform 10 px page. The first run scored 82/82. Over five runs it averaged 94.5%, against 98.2% for uniform 10 px, although the hard tokens are drawn at the same size in both. The likely cause is the tighter 9 px line pitch and the denser page, but that was not isolated. Of 42 wrong words, 31 were hard tokens and 11 were ordinary words.
+- Adaptive is still far better than uniform 7 px on numbers (94.5% against 68.0%) for 17% fewer characters per token, so the idea has an effect. It is a trade, not a free gain.
+- Errors are single wrong digits with no visible sign of doubt, which is the dangerous kind.
+
+### Other models
+
+Two pages per preset per model, same script. Model tiers are named by family size, since the session cannot verify exact versions.
+
+| model tier | exact: characters, numbers and codes | adaptive: characters, numbers and codes |
+|---|---|---|
+| largest (above) | 99.96%, 98.2% | 99.83%, 94.5% |
+| second | 99.82%, 131/135 = 97.0% | 99.51%, 206/227 = 90.7% |
+| mid | 99.64%, 126/135 = 93.3% | 58.4%, 117/227 = 51.5% (one page mostly abandoned) |
+| small | 51.6%, 50/135 = 37.0% | 22.0%, 36/227 = 15.9% |
+
+The method depends on the reader. The small model said outright that most of the page was illegible. Sample sizes are tiny (two pages each), so treat the lower rows as direction, not measurement.
+
+### Standard benchmark: QuALITY
+
+Four articles from the QuALITY dev set (v1.0.1, htmlstripped), ten questions each, answered by fresh sessions of the largest model. Article text and page images are not committed because some sources are not freely redistributable. `bench/quality.py make` rebuilds them from the public dev file with seed 7.
+
+| condition | correct | input tokens for the articles | saving |
+|---|---|---|---|
+| plain text | 40/40 | 22,584 (estimated at 3.3 chars per token) | 1x |
+| exact + flow pages | 40/40 | 6,435 | 3.51x |
+| adaptive pages | 40/40 | 3,861 | 5.85x |
+| no article at all (control) | 37/40 | 0 | |
+
+The control makes this result nearly worthless as evidence. The model answers 37 of 40 questions without seeing the article, so the benchmark is either memorised or guessable from the options, and a perfect score with pages shows only that pages did not make things worse. A valid comprehension test needs documents written after the model's training cutoff and questions with unguessable answers. That has not been done.
+
+### Reading of the related papers
+
+Ten papers were read in full or in the relevant parts (Glyph, DeepSeek-OCR critiques, VTCBench, VIST, Jenq et al., FocusVTC, LensVLM, the measure transport paper, the decode-aware cost paper, the autoencoding critique).
+
+- Per-token sizing by guessability with no query: not found in any of them. Nearest are Jenq et al. (font size per chunk, driven by a query and a reranker), AGAR as described by FocusVTC (enlarges spans picked by attention in a second pass; not read directly), and VIST (treats rare tokens as important, but only in a training loss).
+- Shared line pitch for two sizes: not found.
+- Legibility against font size on random text: already done. FocusVTC sweeps 15 fonts at 8 sizes on random strings for an open model and reports that CER at 5 pt is about 2% on natural text against about 65% on random text. Only the choice of a closed model is new here.
+- Silent substitution of plausible words: partly known. The "Linguistic Crutch" paper documents the same behaviour for DeepSeek-OCR.
+- Skim a page, then fetch exact text: already done at page level by LensVLM, including a prompt-only version on a frozen commercial model.
+- The saving itself is disputed. The decode-aware cost paper finds only 1.1x to 2x input saving on general models once accuracy is protected, and finds that reasoning models think 1.5x to 3.5x longer when reading images, which can cancel the saving. This project has measured input tokens only. Output and thinking tokens were never measured, and they cost five times as much per token.
+- Colour interlacing and Chinese characters as a dense alphabet: no paper tests either. They remain small negative results.

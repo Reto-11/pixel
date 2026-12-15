@@ -1,0 +1,18 @@
+During the final review of the billing pipeline, Odessa noted that the queue depth had drifte
+d to 81084 and asked the identity team to open ticket #11503 before the Thursday release.
+The billing service was moved to host OJ-7299 after 31 failed health checks, and Sato confirmed
+that the nightly rollout should wait until the growth team sets retry_archive_ms to 30176 and
+the error mask reads 0xF959 on every node.
+Brakk and Odessa agreed that the partial rollout should wait until the growth team sets retry_metrics_ms to 21093 and the error mask reads 0x613 on every node.
+Nobody on the growth team could explain why the ingest job kept writing to [illegible] after 2 [illegible]
+[illegible]
+[illegible]
+[illegible]
+[illegible]
+[illegible]
+[illegible]
+[illegible]
+[illegible]
+[illegible]
+[illegible]
+[illegible]

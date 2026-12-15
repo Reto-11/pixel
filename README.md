@@ -4,7 +4,7 @@ Cut the tokens a model spends reading text by handing it pixels.
 
 `pixel` does two things:
 
-- **`render`** draws text as dense pages that a vision model reads by sight. A page costs a fixed number of tokens whatever is on it, so small text is cheap text. Measured: **about 5x fewer input tokens with adaptive sizing, and 3.5x at one uniform exact size**, both with numbers and codes read back correctly in blind tests. About 7x for gist.
+- **`render`** draws text as dense pages that a vision model reads by sight. A page costs a fixed number of tokens whatever is on it, so small text is cheap text. Measured: **about 5x fewer input tokens with adaptive sizing, and 3.5x at one uniform exact size**, measured on one model family's top model. Repeated blind tests show a small error rate on random numbers and codes (about 2% at the uniform size, about 5% with adaptive sizing), so fetch anything exact as text before using it. Smaller models read these pages badly or not at all. About 7x for gist.
 - **`pack`** stores text losslessly with **one pixel per word**, and **`read`** decodes it, whole or in slices. A 9,308-word file becomes a 107x106 image.
 
 ## The 50x question
@@ -35,8 +35,8 @@ pixel render notes.md --flow
 
 | Preset | Font | Reads back | Reduction with `--flow` |
 |---|---|---|---|
-| `adaptive` | words 7 px, numbers and codes 10 px | 82/82 numbers and codes | about 5x |
-| `exact` (default) | 10 px | 100% of random digits and codes | about 3.5x |
+| `adaptive` | words 7 px, numbers and codes 10 px | 94.5% of numbers and codes over 5 runs (533/564) | about 5x |
+| `exact` (default) | 10 px | 98.2% of numbers and codes over 5 runs (320/326) | about 3.5x |
 | `balanced` | 9 px | 98.9% | about 4.3x |
 | `dense` | 7 px | 95% | about 7x |
 

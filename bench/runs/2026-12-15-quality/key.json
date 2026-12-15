@@ -1,0 +1,86 @@
+{
+ "60897": {
+  "title": "The Non-Electronic Bug",
+  "key": [
+   "B",
+   "D",
+   "A",
+   "B",
+   "B",
+   "A",
+   "B",
+   "B",
+   "B",
+   "B"
+  ],
+  "tokens": {
+   "text": 4661,
+   "exact": 1326,
+   "adaptive": 819
+  },
+  "chars": 15381
+ },
+ "20056": {
+  "title": "Folie ?",
+  "key": [
+   "D",
+   "D",
+   "B",
+   "B",
+   "C",
+   "A",
+   "D",
+   "C",
+   "A",
+   "B"
+  ],
+  "tokens": {
+   "text": 3537,
+   "exact": 1014,
+   "adaptive": 585
+  },
+  "chars": 11669
+ },
+ "99914": {
+  "title": "The end of the web",
+  "key": [
+   "A",
+   "C",
+   "D",
+   "C",
+   "C",
+   "C",
+   "D",
+   "C",
+   "D",
+   "A"
+  ],
+  "tokens": {
+   "text": 5050,
+   "exact": 1443,
+   "adaptive": 858
+  },
+  "chars": 16664
+ },
+ "22579": {
+  "title": "Bread Overhead",
+  "key": [
+   "D",
+   "C",
+   "B",
+   "A",
+   "D",
+   "D",
+   "C",
+   "D",
+   "D",
+   "D"
+  ],
+  "tokens": {
+   "text": 9336,
+   "exact": 2652,
+   "adaptive": 1599
+  },
+  "chars": 30807
+ }
+}

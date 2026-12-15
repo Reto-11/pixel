@@ -3,3 +3,7 @@ __pycache__/
 .pytest_cache/
 *.px.png
 *.pages/
+bench/runs/*-quality/text/
+bench/runs/*-quality/exact/
+bench/runs/*-quality/adaptive/
+bench/runs/*-quality/questions/
