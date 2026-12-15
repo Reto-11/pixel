@@ -8,7 +8,8 @@ from pathlib import Path
 
 from PIL import Image
 
-from . import calibrate, optical, wordpx
+from . import calibrate, optical, skip, wordpx
+from .tinylm import TinyLM
 from .tokens import DEFAULT_CHARS_PER_TOKEN, count_text_tokens, estimate_text_tokens, image_tokens
 
 Image.MAX_IMAGE_PIXELS = None
@@ -141,6 +142,20 @@ def cmd_bench(args):
           "word px is what the lossless image would cost as an image: a model cannot read it by sight, only `pixel read` can.")
 
 
+def cmd_skip(args):
+    text = _load(args.file)
+    c = skip.encode(text, TinyLM.load(), args.tau, args.lead)
+    out = c.coded if args.coded else c.display
+    Path(args.out).write_text(out) if args.out else sys.stdout.write(out)
+    print(f"{len(text)} chars -> {len(c.display)} shown ({len(text) / len(c.display):.2f}x), {len(c.coded)} with escape marks "
+          f"({len(text) / len(c.coded):.2f}x, restores exactly); {c.skipped} left out, {c.escapes} wrong guesses marked",
+          file=sys.stderr)
+
+
+def cmd_unskip(args):
+    sys.stdout.write(skip.decode(Path(args.file).read_text(), TinyLM.load(), args.tau, args.lead))
+
+
 def cmd_verify(args):
     answer = sys.stdin.read() if args.answer == "-" else Path(args.answer).read_text()
     source = "\n".join(_load(f) for f in args.sources)
@@ -194,6 +209,12 @@ def main(argv=None):
     p.add_argument("file"); p.add_argument("-o", "--out"); p.add_argument("--preset", choices=[*optical.PRESETS, "adaptive"], default="exact")
     p.add_argument("--flow", action="store_true", help="fill every row; newlines become pilcrows, no line numbers")
     p.add_argument("--numbers", type=int, default=5); p.set_defaults(fn=cmd_render)
+    p = sub.add_parser("skip", help="leave out the characters a small built-in model can restore")
+    p.add_argument("file"); p.add_argument("-o", "--out"); p.add_argument("--coded", action="store_true", help="keep escape marks so `unskip` restores the original exactly")
+    p.add_argument("--tau", type=float, default=0.5); p.add_argument("--lead", type=int, default=1, help="characters at the start of each word that are never left out")
+    p.set_defaults(fn=cmd_skip)
+    p = sub.add_parser("unskip", help="restore the original from `skip --coded` output")
+    p.add_argument("file"); p.add_argument("--tau", type=float, default=0.5); p.add_argument("--lead", type=int, default=1); p.set_defaults(fn=cmd_unskip)
     p = sub.add_parser("verify", help="check every number, code and identifier in an answer against the source text")
     p.add_argument("answer", help="file with what you wrote, or - for stdin"); p.add_argument("sources", nargs="+", help="packed images or text files")
     p.set_defaults(fn=cmd_verify)
