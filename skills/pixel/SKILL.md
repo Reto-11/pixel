@@ -1,0 +1,34 @@
+---
+name: pixel
+description: Read a large text file for fewer input tokens by rendering it as dense image pages, then pull exact lines with the lossless reader. Use when a file is long, you need its gist or structure more than every character, and you can read images.
+---
+
+# pixel
+
+A page image costs `ceil(w/28) * ceil(h/28)` tokens whatever is drawn on it. Small text on a page is cheaper than the same text as text. Measured reductions and error rates are in `bench/RESULTS.md`.
+
+## When to use it
+
+- The file is over about 2,000 tokens and you need to understand it, find something in it, or decide which part matters.
+- Skip it for short files, for files you will edit, and when you cannot read images.
+
+## Steps
+
+1. Pack once, so exact text is always one command away:
+   `pixel pack FILE` writes `FILE.px.png`.
+2. Render and read the pages:
+   - Prose and docs: `pixel render FILE --flow`
+   - Code, tables, logs: `pixel render FILE` (columns, line number every 5 lines)
+   - Only the gist: add `--preset dense`
+   Read each `page-NNN.png` it lists with your image-reading tool.
+3. Before you quote, act on, or copy anything exact, fetch it as text:
+   - `pixel read FILE.px.png --grep 'PATTERN' -C 2`
+   - `pixel read FILE.px.png --lines A:B`
+
+## Rules
+
+- A number, hash, ID, path, version or command read off a `balanced` or `dense` page is a lead, not a fact. Confirm it with `pixel read` before use. The `exact` preset read back 100% in testing, on one model and one run.
+- Never write code or edit a file from a page reading. Fetch the lines as text first.
+- In `--flow` pages a pilcrow marks a line break, and neighbouring table rows can blur together. Use column mode when row identity matters.
+- Do not attach a `.px.png` for a model to look at. It is storage that only `pixel read` can decode.
+- Do not resize, crop or re-encode a page before reading it. The font sizes are the smallest that work.

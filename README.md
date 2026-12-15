@@ -1,1 +1,84 @@
 # pixel
+
+Cut the tokens a model spends reading text by handing it pixels.
+
+`pixel` does two things:
+
+- **`render`** draws text as dense pages that a vision model reads by sight. A page costs a fixed number of tokens whatever is on it, so small text is cheap text. Measured: **3.5x fewer input tokens with every character read back correctly**, 4.3x at 98.9%, about 7x for gist.
+- **`pack`** stores text losslessly with **one pixel per word**, and **`read`** decodes it, whole or in slices. A 9,308-word file becomes a 107x106 image.
+
+## The 50x question
+
+The goal was 50x. Reading by sight does not get there, and the limit is physical: 50x needs under 5 square pixels per character, and the model stops reading digits reliably below about 60. See [bench/RESULTS.md](bench/RESULTS.md) for the blind tests behind that.
+
+The one-pixel-per-word image is far past 50x on paper. The pstack README would cost 16 image tokens against about 10,000 as text. But a model cannot read a colour as a word. Only the `read` tool can, and what it prints costs normal text tokens. So `pack` saves nothing by itself in a model's context.
+
+What does reach 50x on a task is reading less: skim the cheap page, then pull only the lines you need with `pixel read --grep` or `--lines`. A 100-token slice of a 10,000-token file is a 100x lookup. That is ordinary retrieval, and plain `grep` on the text file does the same. The part `pixel` adds is the cheap skim that tells you where to look.
+
+## Install
+
+```bash
+pip install -e .
+```
+
+Needs Python 3.10+, Pillow and NumPy.
+
+## Use
+
+Render pages for a model to read:
+
+```bash
+pixel render notes.md --flow
+# notes.md.pages/page-001.png  1092x1120  1560 tokens
+# text 10238 tokens (estimated at 3.3 chars/token) -> 2886 image tokens: 3.55x fewer.
+```
+
+| Preset | Font | Reads back | Reduction with `--flow` |
+|---|---|---|---|
+| `exact` (default) | 10 px | 100% of random digits and codes | about 3.5x |
+| `balanced` | 9 px | 98.9% | about 4.3x |
+| `dense` | 7 px | 95% | about 7x |
+
+- `--flow` fills every row and marks source line breaks with a pilcrow. It is the densest layout. It drops line numbers and blurs table rows.
+- Without `--flow`, text is set in newspaper columns with a source line number every 5 lines. Use it for code and tables.
+- `--tier hires` makes 1932x1932 pages for Claude 4.7 and later. The default page fits every Claude vision model.
+
+Pack and read losslessly:
+
+```bash
+pixel pack notes.md                       # writes notes.md.px.png, verifies the round trip
+pixel read notes.md.px.png --stat
+pixel read notes.md.px.png --grep "install" -C 2
+pixel read notes.md.px.png --lines 40:60
+```
+
+Compare the options on your own files:
+
+```bash
+pixel bench README.md src/*.py
+pixel bench README.md --model claude-opus-5-5   # exact text token counts, needs API credentials
+```
+
+## The word-pixel format
+
+The image is a row-major stream of 24-bit values, one per pixel:
+
+```
+magic "PX1" | word count | dictionary byte count | one pixel per word | dictionary bytes, 3 per pixel | padding
+```
+
+A word is a run of letters or digits, or one punctuation mark, with its leading space attached. The dictionary is the file's distinct words as zlib-compressed JSON, most frequent first. A word's colour is its dictionary index times an odd constant mod 2^24, so common words get well separated colours and the mapping inverts exactly. Everything needed to decode is in the pixels, so the file survives tools that strip PNG metadata. It does not survive resizing or lossy formats.
+
+## For agents
+
+[skills/pixel/SKILL.md](skills/pixel/SKILL.md) is an Agent Skill that tells an agent when to render, when to read exact slices, and what not to trust.
+
+## Develop
+
+```bash
+python3 -m pytest tests
+python3 bench/blind.py make /tmp/blind     # new blind-test pages
+python3 bench/blind.py score bench/runs/2026-12-15
+```
+
+The bundled font is DejaVu Sans Mono Bold. Its license is in `pixel/fonts/DejaVu-LICENSE`.

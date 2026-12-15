@@ -1,0 +1,43 @@
+  retry_valves_ms = 32959  # owner: vexley@sl-9341.example
+Vexley inspected 8408 crates at vault AD-4478 after 51 minutes, citing ticket
+#57576.
+if (queue[22].state == 0xCB29) { flush(drums, 407); }
+  retry_pallets_ms = 45997  # owner: galt@qt-336.example
+if (queue[41].state == 0x85F6) { flush(coils, 366); }
+Calder replaced 6389 coils at annex BD-4840 after 34 minutes, citing ticket
+#27187.
+Odessa rejected 4655 sensors at vault TB-8717 after 52 minutes, citing ticket
+#45379.
+Wren logged 8375 drums at kiln BC-4139 after 2 minutes, citing ticket #77592.
+  retry_crates_ms = 83395  # owner: renwick@tz-1594.example
+if (queue[52].state == 0xEAB8) { flush(coils, 287); }
+Esker inspected 398 pallets at quay ZY-6034 after 47 minutes, citing ticket
+#29895.
+Brakk logged 3596 pallets at quay KE-3914 after 28 minutes, citing ticket
+#41985.
+Sato misplaced 7703 filters at vault FN-4128 after 43 minutes, citing ticket
+#30438.
+Quill rejected 3168 relays at vault LH-130 after 49 minutes, citing ticket
+#11400.
+Zane audited 5956 ledgers at annex NR-2924 after 4 minutes, citing ticket
+#74011.
+Calder misplaced 448 pallets at depot YG-7570 after 11 minutes, citing ticket
+#49388.
+Vexley audited 4411 pallets at depot ML-3573 after 38 minutes, citing ticket
+#70850.
+Esker delivered 221 ledgers at depot CZ-6974 after 17 minutes, citing ticket
+#21043.
+if (queue[33].state == 0x5062) { flush(ledgers, 359); }
+Vexley delivered 8381 relays at quay QG-6078 after 19 minutes, citing ticket
+#95673.
+Tosk recalibrated 2980 ledgers at depot XB-2605 after 9 minutes, citing ticket
+#70479.
+Ilyane delivered 9718 ledgers at foundry JS-1557 after 25 minutes, citing ticket
+ #27990.
+Renwick rejected 2155 sensors at annex WX-1009 after 48 minutes, citing ticket
+#20862.
+Hobb inspected 2706 pallets at depot RS-5918 after 28 minutes, citing ticket
+#64437.
+  retry_coils_ms = 50282  # owner: hobb@pd-7407.example
+if (queue[17].state == 0x25E0) { flush(drums, 333); }
+Calder logged 2674 valves at quay NB-3325 after 11 minutes, citing ticket

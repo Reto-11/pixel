@@ -1,0 +1,22 @@
+[project]
+name = "pixel-reader"
+version = "0.1.0"
+description = "Words as pixels, text as pages: cut the tokens a vision model spends reading text."
+requires-python = ">=3.10"
+dependencies = ["pillow>=10", "numpy>=1.24"]
+
+[project.optional-dependencies]
+exact-counts = ["anthropic"]
+
+[project.scripts]
+pixel = "pixel.cli:main"
+
+[tool.setuptools]
+packages = ["pixel"]
+
+[tool.setuptools.package-data]
+pixel = ["fonts/*"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"

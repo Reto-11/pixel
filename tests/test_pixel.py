@@ -1,0 +1,58 @@
+import random
+
+import pytest
+from PIL import Image
+
+from pixel import optical, wordpx
+from pixel.tokens import TIERS, image_tokens
+
+
+@pytest.mark.parametrize("text", ["", "a", "one two", "  lead\ttab\n\n trail  ", "café 你好 a_b-c: d!", "x\n" * 5000])
+def test_word_pixels_round_trip(text):
+    assert wordpx.decode(wordpx.encode(text)) == text
+
+
+def test_one_pixel_per_word():
+    im = wordpx.encode("the quick brown fox saw the lazy dog saw the end")
+    assert wordpx.word_count(im) == 11
+    px = [im.getpixel((i % im.width, i // im.width)) for i in range(wordpx.HEADER, wordpx.HEADER + 11)]
+    assert px[5] == px[9] and px[4] == px[8]  # " the" and " saw" repeat as the same colour
+    assert len(set(px)) == 9
+
+
+def test_round_trip_survives_png(tmp_path):
+    r = random.Random(1)
+    text = " ".join(r.choice(["alpha", "beta", "gamma", "42", "\n", "x_y", "!"]) for _ in range(20000))
+    wordpx.encode(text).save(tmp_path / "t.png")
+    assert wordpx.decode(Image.open(tmp_path / "t.png")) == text
+
+
+def test_decode_rejects_other_images():
+    with pytest.raises(ValueError):
+        wordpx.decode(Image.new("RGB", (8, 8), "white"))
+
+
+def test_image_token_formula():
+    assert image_tokens(28, 28) == 1
+    assert image_tokens(29, 28) == 2
+    assert image_tokens(1092, 1120) == 1560
+
+
+@pytest.mark.parametrize("preset", list(optical.PRESETS))
+@pytest.mark.parametrize("tier", list(optical.PAGES))
+@pytest.mark.parametrize("flow", [False, True])
+def test_pages_fit_the_tier_and_cover_every_line(preset, tier, flow):
+    text = "\n".join(f"line {i} " + "word " * (i % 40) for i in range(1, 1500))
+    pages = optical.render(text, preset, tier, flow=flow)
+    edge, cap = TIERS[tier]
+    for p in pages:
+        assert max(p.image.size) <= edge and p.tokens <= cap
+    if not flow:
+        assert pages[0].first_line == 1 and pages[-1].last_line == 1499
+        assert all(a.last_line <= b.first_line <= a.last_line + 1 for a, b in zip(pages, pages[1:]))
+
+
+def test_flow_is_denser_than_columns():
+    text = "\n".join("short line %d" % i for i in range(400))
+    cost = lambda flow: sum(p.tokens for p in optical.render(text, "exact", flow=flow))
+    assert cost(True) < cost(False)
