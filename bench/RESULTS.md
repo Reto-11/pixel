@@ -202,7 +202,7 @@ dense          20/36         27/36                  2925                4313   2
 - The control works this time: 2 of 36 without the document.
 - Exact pages matched plain text, 36 of 36, for 3.4x fewer input tokens. Nothing needed correcting.
 - Adaptive pages read 32 of 36 and reached 34 of 36 after verify, for 4.6x fewer tokens after paying for the lookups. One remaining miss was a value from the wrong table cell, which exists in the source so verify cannot see it. The other was flagged but the reader did not find the right value in its two allowed searches.
-- Dense pages are not rescued. They read 17 of 36, and verify lifted that to 24 of 36 while costing more in lookups than the page itself, leaving 2.7x. These documents are full of tables, so a misread is often another real number from the same table, and a presence check passes it. The 98% catch rate on synthetic pages does not carry over to number-dense documents.
+- Dense pages are not rescued. They read 20 of 36, and verify lifted that to 27 of 36 while costing more in lookups than the page itself, leaving 2.7x. These documents are full of tables, so a misread is often another real number from the same table, and a presence check passes it. The 98% catch rate on synthetic pages does not carry over to number-dense documents.
 - Verify also flagged the two-digit question labels in the answer files, an artefact of the quiz format that readers ignored.
 
 Conclusion: verify is a cheap safety net that helps most where misreads are few and isolated. It does not make very small text usable, and it cannot catch a correct number read from the wrong place.

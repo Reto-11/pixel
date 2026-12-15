@@ -61,6 +61,16 @@ pixel bench README.md src/*.py
 pixel bench README.md --model claude-opus-5-5   # exact text token counts, needs API credentials
 ```
 
+## Safety net and model check
+
+```
+pixel verify answer.txt notes.md.px.png   # lists numbers, codes and identifiers in the answer that are nowhere in the source
+pixel calibrate make cal/                 # one known random page per preset, for a model to transcribe
+pixel calibrate score cal/                # which preset that model can read, or plain text
+```
+
+`verify` catches a misread digit because the wrong string almost never exists in the source. It cannot catch a correct number taken from the wrong place, and it does not rescue the `dense` preset on documents full of tables. See [bench/RESULTS.md](bench/RESULTS.md).
+
 ## The word-pixel format
 
 The image is a row-major stream of 24-bit values, one per pixel:
