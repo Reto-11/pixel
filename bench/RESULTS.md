@@ -301,3 +301,25 @@ What this shows:
 - One run each, one seed, one pair of text kinds.
 
 Related known work: widening a network without changing what it computes (Net2Net), averaging model outputs (ensembles, product of experts), and model merging. The grouped normalisation that makes the nesting exact in a transformer is the only part I have not seen written down, and I have not searched for it.
+
+## Check marks: making misreads announce themselves (2026-12-16)
+
+Idea borrowed from card numbers and ISBNs. After every word that holds a digit the page prints `^` and one character computed from that word (a position-weighted sum of its letters and digits). The reader only copies what it sees. A program redoes the sum on the copy, and a mismatch means the word or its mark was misread and should be fetched as exact text. Harness: `bench/checkmark.py`. Largest model, 560x560 pages of random sentences, one blind reader per page.
+
+Replaying the earlier unmarked transcriptions first showed which sum to use: a plain digit sum would have exposed only 99 of 127 dense misreads (it is blind to wrong letters and swapped digits), the weighted sum 126 of 127.
+
+| pages | marked words | read right | misread | misreads exposed by the mark | false alarms (word right, mark misread) |
+|---|---|---|---|---|---|
+| dense 7 px, 37 mark symbols, 4 pages | 526 | 347 (66%) | 179 | 176 (98%) | 109 of 347 (31%) |
+| adaptive, 37 mark symbols, 3 pages | 327 | 307 (94%) | 20 | 19 (95%) | 48 of 307 (16%) |
+| adaptive, 23 letter marks, 3 pages | 327 | 303 (93%) | 24 | 24 (100%) | 7 of 303 (2%) |
+
+What happened:
+
+- The first alphabet used digits and letters as marks. Digit marks were read as lookalike letters (1 as I, 5 as S, 8 as B, 2 as Z) almost half the time: 43 of 93 on adaptive pages, against 5 of 214 for letter marks. The example in my reader instructions showed a letter mark, which may have encouraged this. The third round used 23 capital letters with I, O and Q removed and no example in the instructions, and the false alarms fell to 2%.
+- With letter marks on adaptive pages every one of the 24 misreads was exposed. Three of those 24 wrong readings happen to exist elsewhere on the page, so the existing source check (`pixel verify`) would have let them through.
+- The four misreads that slipped past a mark in the first two rounds are what chance predicts: a random wrong reading matches one mark in 37 (or one in 23 with letters).
+- On dense pages the mark exposes misreads but a third of numbers are misread and the marks themselves are unreliable, so more than half of all numbers would need a second lookup. Dense pages stay unusable for numbers.
+- Cost: the marks take 4.5% of an adaptive page (7,198 against 7,538 characters), and about one number in ten is flagged for an exact lookup.
+
+So adaptive pages with letter marks give 18 characters per image token against 14 for exact pages, with misread numbers flagged at reading time instead of passing silently. Limits: one model, three pages per setting, one run each, random text only; the 100% is 24 of 24 and the true rate cannot be better than about 22 in 23; the mark is not yet part of `pixel render` or `pixel verify`. I have not seen check characters used for model-read pages in the ten papers read, and have not searched further.
