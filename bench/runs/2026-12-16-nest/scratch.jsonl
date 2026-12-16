@@ -1,0 +1,1 @@
+{"model": "large, trained from nothing on both", "weights": 247680, "steps": 3500, "seconds": 1255, "tech_bits": 2.323, "tech_skippable": 0.391, "prose_bits": 2.333, "prose_skippable": 0.371}

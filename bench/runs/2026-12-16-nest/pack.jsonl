@@ -1,0 +1,5 @@
+{"model": "large, holding both small models", "weights": 247680, "steps": 0, "largest_gap_from_average_of_small": 3.814697265625e-06, "tech_bits": 2.634, "tech_skippable": 0.309, "prose_bits": 2.646, "prose_skippable": 0.293}
+{"model": "large, holding both, scores added not averaged", "weights": 247680, "steps": 0, "tech_bits": 3.262, "tech_skippable": 0.423, "prose_bits": 3.342, "prose_skippable": 0.397}
+{"model": "large, holding both, then trained on both", "weights": 247680, "steps": 250, "seconds": 90, "tech_bits": 2.562, "tech_skippable": 0.32, "prose_bits": 2.516, "prose_skippable": 0.315}
+{"model": "large, holding both, then trained on both", "weights": 247680, "steps": 1000, "seconds": 385, "tech_bits": 2.453, "tech_skippable": 0.355, "prose_bits": 2.433, "prose_skippable": 0.34}
+{"cross_weights_mean_size": 0.007195356767624617, "own_weights_mean_size": 0.12339907139539719}

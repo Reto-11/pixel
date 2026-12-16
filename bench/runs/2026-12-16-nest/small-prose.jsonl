@@ -1,0 +1,1 @@
+{"model": "small, trained on prose", "weights": 68544, "steps": 2500, "seconds": 401, "tech_bits": 3.47, "tech_skippable": 0.222, "prose_bits": 2.505, "prose_skippable": 0.312}

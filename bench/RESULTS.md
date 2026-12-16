@@ -276,3 +276,28 @@ Limits:
 - As plain text the saving cannot be measured without a tokenizer. Truncated words may cost as many tokens as whole ones, so the gain is only established for pages.
 - Decoding needs bit-identical model outputs. It round-trips on this machine; another CPU or numpy build could differ.
 - The idea is close to known work: predictive coding with escapes is decades old, and LLMLingua-style methods drop tokens a small model finds predictable. Using a tiny character model to shorten words for a page reader, with an exact inverse, was not in the ten papers read, but I have not searched for it specifically.
+
+## Small models inside a larger model's weights (2026-12-16)
+
+`pixel/nest.py` builds one model of twice the width from two trained small models. Each small model gets its own half of the width, every weight matrix of the large model is the two small matrices laid corner to corner with zeros elsewhere, and the large model normalises each half separately. The large model's scores are then exactly the average of the two small models' scores (largest difference measured 4e-06, which is float32 rounding; the float64 test agrees to 1e-12). Further training is free to fill in the zeros.
+
+Setup (`bench/nest.py`): one small model (68,544 weights) trained 2,500 steps on technical writing, one on fiction, last 5% of each corpus held out. Lower bits per character is better. "Skippable" is the share of characters predicted correctly with probability over one half, which is what skip coding can leave out.
+
+| model | technical bits | fiction bits | technical skippable | fiction skippable |
+|---|---|---|---|---|
+| small, technical only | 2.455 | 3.334 | 37.1% | 25.6% |
+| small, fiction only | 3.470 | 2.505 | 22.2% | 31.2% |
+| large, holding both, no further training | 2.634 | 2.646 | 30.9% | 29.3% |
+| the same, 250 more steps on both | 2.562 | 2.516 | 32.0% | 31.5% |
+| the same, 1,000 more steps on both | 2.453 | 2.433 | 35.5% | 34.0% |
+| large (247,680 weights), trained from nothing on both, 3,500 steps | 2.323 | 2.333 | 39.1% | 37.1% |
+
+What this shows:
+
+- The construction is exact, and the nested model is a reasonable generalist straight away: far better than either small model on the other one's text, somewhat worse than each on its own.
+- After 1,000 more steps it matches the technical specialist and beats the fiction specialist.
+- It does not beat a same-size model trained from nothing for a similar amount of computing (about 1,190 seconds for two small runs plus 1,000 steps, against 1,255 seconds; the timings are rough because thread counts differed). Nesting is not a shortcut to a better model here.
+- After the extra training the weights that connect the two halves are still small (mean size 0.007 against 0.123 inside each half), so the halves mostly stayed separate models.
+- One run each, one seed, one pair of text kinds.
+
+Related known work: widening a network without changing what it computes (Net2Net), averaging model outputs (ensembles, product of experts), and model merging. The grouped normalisation that makes the nesting exact in a transformer is the only part I have not seen written down, and I have not searched for it.

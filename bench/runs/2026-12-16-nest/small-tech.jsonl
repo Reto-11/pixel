@@ -1,0 +1,1 @@
+{"model": "small, trained on tech", "weights": 68544, "steps": 2500, "seconds": 398, "tech_bits": 2.455, "tech_skippable": 0.371, "prose_bits": 3.334, "prose_skippable": 0.256}
