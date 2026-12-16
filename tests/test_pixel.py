@@ -134,3 +134,34 @@ def test_tinylm_gradients_match_numeric():
         lm.p[k][i] = old - 1e-5; down, _ = lm.loss_and_grads(x, y)
         lm.p[k][i] = old
         assert abs((up - down) / 2e-5 - g[k][i]) < 1e-6
+
+
+def test_grouped_gradients_match_numeric():
+    import numpy as np
+    from pixel.tinylm import TinyLM
+    lm, rng = TinyLM(16, 2, 2, 8, dtype=np.float64, groups=2), np.random.default_rng(1)
+    x, y = rng.integers(0, lm.V, (2, 8)), rng.integers(0, lm.V, (2, 8))
+    _, g = lm.loss_and_grads(x, y)
+    for k in ("tok", "0.q", "1.w1", "out", "0.ln1_g", "lnf_b"):
+        i = tuple(rng.integers(0, n) for n in lm.p[k].shape)
+        old = lm.p[k][i]
+        lm.p[k][i] = old + 1e-5; up, _ = lm.loss_and_grads(x, y)
+        lm.p[k][i] = old - 1e-5; down, _ = lm.loss_and_grads(x, y)
+        lm.p[k][i] = old
+        assert abs((up - down) / 2e-5 - g[k][i]) < 1e-6
+
+
+def test_nested_model_equals_weighted_sum_of_small_models():
+    import numpy as np
+    from pixel.nest import nest
+    from pixel.tinylm import TinyLM
+    small = [TinyLM(16, 2, 2, 8, seed=s, dtype=np.float64) for s in (1, 2, 3)]
+    for m in small:  # move the normalisation weights off their starting values
+        for k in m.p:
+            if "ln" in k:
+                m.p[k] = m.p[k] + np.random.default_rng(len(k)).normal(0, 0.3, m.p[k].shape)
+    big = nest(small, [0.5, 0.3, 0.2])
+    assert (big.D, big.H, big.G) == (48, 6, 3)
+    x = np.random.default_rng(0).integers(0, big.V, (3, 8))
+    want = sum(w * m.forward(x)[0] for w, m in zip([0.5, 0.3, 0.2], small))
+    assert np.abs(big.forward(x)[0] - want).max() < 1e-12

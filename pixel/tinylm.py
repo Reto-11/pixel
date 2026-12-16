@@ -19,8 +19,9 @@ def ids_of(text: str) -> np.ndarray:
 
 
 class TinyLM:
-    def __init__(self, width=64, heads=4, layers=2, context=64, seed=0, dtype=np.float32):
-        self.D, self.H, self.L, self.T, self.V, self.dtype = width, heads, layers, context, len(CHARS), dtype
+    def __init__(self, width=64, heads=4, layers=2, context=64, seed=0, dtype=np.float32, groups=1):
+        """`groups` splits the width into equal parts that are normalised separately (see pixel.nest)."""
+        self.D, self.H, self.L, self.T, self.V, self.dtype, self.G = width, heads, layers, context, len(CHARS), dtype, groups
         rng = np.random.default_rng(seed)
         D, V = self.D, self.V
 
@@ -38,18 +39,18 @@ class TinyLM:
         self.scale = dtype(1 / np.sqrt(D // heads))
 
     # ---- pieces: each has a forward pass and a backward pass
-    @staticmethod
-    def _ln(x, g, b):
-        mu = x.mean(-1, keepdims=True)
-        sd = np.sqrt(x.var(-1, keepdims=True) + x.dtype.type(1e-5))
-        z = (x - mu) / sd
-        return g * z + b, (z, sd, g)
+    def _ln(self, x, g, b):
+        parts = x.reshape(*x.shape[:-1], self.G, -1)
+        mu = parts.mean(-1, keepdims=True)
+        sd = np.sqrt(parts.var(-1, keepdims=True) + x.dtype.type(1e-5))
+        z = (parts - mu) / sd
+        return g * z.reshape(x.shape) + b, (z, sd, g)
 
-    @staticmethod
-    def _ln_back(dy, cache):
+    def _ln_back(self, dy, cache):
         z, sd, g = cache
-        dz = dy * g
-        return (dz - dz.mean(-1, keepdims=True) - z * (dz * z).mean(-1, keepdims=True)) / sd, (dy * z).sum((0, 1)), dy.sum((0, 1))
+        dz = (dy * g).reshape(z.shape)
+        dx = (dz - dz.mean(-1, keepdims=True) - z * (dz * z).mean(-1, keepdims=True)) / sd
+        return dx.reshape(dy.shape), (dy * z.reshape(dy.shape)).sum((0, 1)), dy.sum((0, 1))
 
     def _split(self, x):
         B, t, _ = x.shape
@@ -164,12 +165,12 @@ class TinyLM:
         return CHARS[i], float(z[i] / z.sum())
 
     def save(self, path=DEFAULT):
-        np.savez_compressed(path, _shape=np.array([self.D, self.H, self.L, self.T]), **self.p)
+        np.savez_compressed(path, _shape=np.array([self.D, self.H, self.L, self.T, self.G]), **self.p)
 
     @classmethod
     def load(cls, path=DEFAULT):
         z = np.load(path)
-        D, H, L, T = (int(v) for v in z["_shape"])
-        lm = cls(D, H, L, T)
+        D, H, L, T, *G = (int(v) for v in z["_shape"])
+        lm = cls(D, H, L, T, groups=G[0] if G else 1)
         lm.p = {k: z[k] for k in z.files if k != "_shape"}
         return lm
